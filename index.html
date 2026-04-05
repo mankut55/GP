@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2742">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grafik Pracy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2742; --navy-light: #243252; --navy-hover: #2d3f63;
+    --accent: #3b82f6; --accent-hover: #2563eb; --accent-glow: rgba(59,130,246,0.18);
+    --green: #22c55e; --green-bg: rgba(34,197,94,0.12);
+    --yellow: #f59e0b; --yellow-bg: rgba(245,158,11,0.12);
+    --red: #ef4444; --red-bg: rgba(239,68,68,0.1);
+    --orange: #f97316; --orange-bg: rgba(249,115,22,0.12);
+    --bg: #f0f4fb; --surface: #ffffff; --surface2: #f7f9fc;
+    --border: #e2e8f0; --border-strong: #cbd5e1;
+    --text: #0f172a; --text-muted: #64748b; --text-light: #94a3b8;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    --radius: 10px; --radius-sm: 6px; --sidebar: 220px;
+    --transition: all 0.18s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { width: var(--sidebar); background: var(--navy); display: flex; flex-direction: column; flex-shrink: 0; height: 100vh; position: relative; z-index: 20; }
+  .sidebar-logo { padding: 20px 18px 16px; display: flex; align-items: center; gap: 11px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; box-shadow: 0 2px 12px rgba(59,130,246,0.4); }
+  .logo-text { color: #fff; font-weight: 700; font-size: 13.5px; line-height: 1.25; }
+  .logo-text span { color: var(--accent); }
+  .sidebar-nav { padding: 12px 10px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius-sm); color: rgba(255,255,255,0.6); cursor: pointer; font-size: 13.5px; font-weight: 500; transition: var(--transition); user-select: none; }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.9); }
+  .nav-item.active { background: rgba(59,130,246,0.22); color: #fff; }
+  .nav-item.active .nav-icon { color: var(--accent); }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-item.add .nav-icon { background: rgba(59,130,246,0.2); border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .sidebar-bottom { padding: 12px 10px; border-top: 1px solid rgba(255,255,255,0.06); }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* ── TOPBAR ── */
+  .topbar { background: var(--navy); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .topbar-title { color: #fff; font-weight: 700; font-size: 17px; letter-spacing: -0.3px; }
+  .topbar-badge { background: rgba(59,130,246,0.25); color: var(--accent); border: 1px solid rgba(59,130,246,0.3); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .user-chip { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px 6px 6px; border-radius: 30px; cursor: pointer; transition: var(--transition); }
+  .user-chip:hover { background: rgba(255,255,255,0.12); }
+  .avatar { width: 30px; height: 30px; background: linear-gradient(135deg, var(--accent), #6366f1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; overflow:hidden; }
+  .user-info { line-height: 1.2; }
+  .user-name { color: #fff; font-size: 12.5px; font-weight: 600; }
+  .user-role { color: rgba(255,255,255,0.45); font-size: 10.5px; }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr) 320px; gap: 16px; }
+  .stat-card { background: var(--surface); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; transition: var(--transition); }
+  .stat-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+  .stat-label { font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 32px; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; letter-spacing: -1px; }
+  .stat-bar-wrap { background: var(--bg); border-radius: 4px; height: 6px; overflow: hidden; }
+  .stat-bar { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .stat-bar.green { background: var(--green); }
+  .stat-bar.yellow { background: var(--yellow); }
+  .stat-bar.gray { background: var(--text-muted); opacity: 0.5; }
+  .stat-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; width: fit-content; }
+  .stat-tag.blue { background: var(--accent-glow); color: #1d4ed8; }
+  .stat-tag.green { background: var(--green-bg); color: var(--green); }
+  .stat-tag.yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .stat-tag.gray { background: rgba(148,163,184,0.1); color: var(--text-muted); }
+
+  .profile-card { background: var(--surface); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+  .profile-header { display: flex; align-items: center; gap: 13px; }
+  .profile-avatar { width: 46px; height: 46px; background: linear-gradient(135deg, var(--navy), var(--accent)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+  .profile-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .profile-pos { font-size: 12px; color: var(--text-muted); }
+  .profile-fields { display: flex; flex-direction: column; gap: 6px; }
+  .profile-field { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+  .pf-label { color: var(--text-muted); font-weight: 500; }
+  .pf-val { font-weight: 600; color: var(--text); }
+  .pf-badge { background: var(--accent); color: #fff; padding: 2px 10px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+
+  /* ── ZLECENIA ── */
+  .table-section { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .table-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 12px; flex-wrap: wrap; }
+  .table-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .table-actions { display: flex; gap: 8px; align-items: center; }
+  .search-box { display: flex; align-items: center; gap: 7px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; transition: var(--transition); }
+  .search-box:focus-within { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-glow); }
+  .search-box input { border: none; background: transparent; outline: none; font-size: 13px; font-family: inherit; color: var(--text); width: 180px; }
+  .search-box input::placeholder { color: var(--text-light); }
+  .search-icon { color: var(--text-light); font-size: 14px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; border: none; transition: var(--transition); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 12px rgba(59,130,246,0.35); }
+  .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg); color: var(--text); }
+  .btn-icon { padding: 7px 10px; }
+  .table-wrap { overflow: auto; flex: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: var(--surface2); padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); white-space: nowrap; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; }
+  tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f0f6ff; }
+  tbody tr.active-row { background: #eaf1ff; border-left: 3px solid var(--accent); }
+  td { padding: 10px 14px; vertical-align: middle; color: var(--text); }
+  td.num { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+  .projekt-badge { display: inline-flex; align-items: center; justify-content: center; padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; }
+  .p-wwm { background: #dbeafe; color: #1d4ed8; }
+  .p-fku { background: #fef3c7; color: #92400e; }
+  .p-devk { background: #dcfce7; color: #166534; }
+  .p-hov { background: #fce7f3; color: #9d174d; }
+  .p-default { background: #f1f5f9; color: #475569; }
+
+  .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: var(--transition); }
+  .s-todo { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+  .s-todo:hover { background: var(--border); }
+  .s-inprogress { background: rgba(59,130,246,0.12); color: var(--accent); }
+  .s-inprogress:hover { background: rgba(59,130,246,0.25); }
+  .s-waiting { background: rgba(245,158,11,0.12); color: var(--yellow); }
+  .s-waiting:hover { background: rgba(245,158,11,0.25); }
+  .s-completed { background: rgba(34,197,94,0.12); color: var(--green); }
+  .s-completed:hover { background: rgba(34,197,94,0.25); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-blue { background: var(--accent); }
+  .dot-yellow { background: var(--yellow); }
+  .dot-green { background: var(--green); }
+  .dot-gray { background: var(--text-light); }
+
+  td.opis-cell { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: 12.5px; }
+  .link-val { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; text-decoration: none; }
+  .link-val:hover { text-decoration: underline; }
+  .dash { color: var(--text-light); }
+
+  /* ── FILE SYSTEM MODAL ── */
+  #fs-modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; backdrop-filter: blur(4px); }
+  #fs-modal-overlay.open { opacity: 1; pointer-events: all; }
+  .fs-modal-content { background: var(--surface); border-radius: var(--radius); padding: 32px; width: 90%; max-width: 450px; text-align: center; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+  .fs-modal-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+  .fs-modal-text { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; }
+
+  /* ── TODO PANEL ── */
+  .todo-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.25s; backdrop-filter: blur(2px); }
+  .todo-overlay.open { opacity: 1; pointer-events: all; }
+  .todo-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 50vw; min-width: 520px; background: var(--surface); z-index: 101; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.4,0,0.2,1); }
+  .todo-panel.open { transform: translateX(0); }
+  .todo-panel-header { padding: 18px 20px 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+  .todo-header-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .todo-zlecenie-info { display: flex; flex-direction: column; gap: 5px; }
+  .todo-zlecenie-num { font-size: 12px; font-weight: 600; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .todo-zlecenie-title { font-size: 15px; font-weight: 700; color: var(--text); max-width: 310px; }
+  .close-btn { background: var(--bg); border: 1px solid var(--border); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text-muted); transition: var(--transition); flex-shrink: 0; }
+  .close-btn:hover { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+  .todo-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .meta-chip { display: flex; align-items: center; gap: 5px; padding: 3px 9px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+  .todo-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; padding: 0 20px; }
+  .todo-tab { padding: 10px 14px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: var(--transition); display: flex; align-items: center; gap: 5px; }
+  .todo-tab:hover { color: var(--text); }
+  .todo-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .todo-tab .count { background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 0 6px; font-size: 10.5px; font-family: 'JetBrains Mono', monospace; }
+  .todo-tab.active .count { background: var(--accent-glow); border-color: rgba(59,130,246,0.3); color: var(--accent); }
+  .todo-body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Todo items */
+  .todo-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: var(--transition); cursor: default; }
+  .todo-item:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+  .todo-item.done { opacity: 0.55; }
+  .todo-check { width: 17px; height: 17px; min-width: 17px; border: 2px solid var(--border-strong); border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition); margin-top: 1px; font-size: 10px; color: transparent; }
+  .todo-check.checked { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .todo-check.checked::after { content: '✓'; }
+  .todo-item-content { flex: 1; min-width: 0; }
+  .todo-item-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .todo-item.done .todo-item-text { text-decoration: line-through; color: var(--text-muted); }
+  .todo-item-status { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+  .todo-status-select { appearance: none; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 2px 20px 2px 7px; font-size: 11px; font-family: inherit; font-weight: 600; color: var(--text-muted); cursor: pointer; outline: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394a3b8'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 5px center; background-size: 8px; transition: var(--transition); }
+  .todo-status-select:focus { border-color: var(--accent); }
+  .todo-status-select.s-inprogress { color: var(--accent); background-color: rgba(59,130,246,0.07); border-color: rgba(59,130,246,0.25); }
+  .todo-status-select.s-waiting { color: var(--yellow); background-color: rgba(245,158,11,0.07); border-color: rgba(245,158,11,0.25); }
+  .todo-status-select.s-completed { color: var(--green); background-color: rgba(34,197,94,0.07); border-color: rgba(34,197,94,0.25); }
+  .delete-todo-btn { background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 14px; padding: 2px 4px; border-radius: 4px; transition: var(--transition); opacity: 0; }
+  .todo-item:hover .delete-todo-btn { opacity: 1; }
+  .delete-todo-btn:hover { color: var(--red); background: var(--red-bg); }
+  .edit-todo-btn { background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 13px; padding: 2px 4px; border-radius: 4px; transition: var(--transition); opacity: 0; }
+  .todo-item:hover .edit-todo-btn { opacity: 1; }
+  .edit-todo-btn:hover { color: var(--accent); background: var(--accent-glow); }
+  .todo-item-text.editable:hover { cursor: text; text-decoration: underline dotted var(--text-light); }
+  .todo-edit-input { width: 100%; border: 1px solid var(--accent); border-radius: 4px; padding: 3px 7px; font-size: 13px; font-family: inherit; color: var(--text); background: var(--surface); outline: none; box-shadow: 0 0 0 3px var(--accent-glow); line-height: 1.4; }
+  .sub-edit-input { width: 100%; border: 1px solid var(--accent); border-radius: 4px; padding: 2px 6px; font-size: 12px; font-family: inherit; color: var(--text); background: var(--surface); outline: none; box-shadow: 0 0 0 2px var(--accent-glow); }
+  .edit-sub-todo-btn { background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 11px; padding: 1px 3px; border-radius: 3px; transition: var(--transition); opacity: 0; }
+  .sub-todo-item:hover .edit-sub-todo-btn { opacity: 1; }
+  .edit-sub-todo-btn:hover { color: var(--accent); background: var(--accent-glow); }
+  .add-todo-row { display: flex; gap: 8px; padding: 10px 12px; background: var(--surface2); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); cursor: text; transition: var(--transition); }
+  .add-todo-row:hover { border-color: var(--border-strong); background: var(--surface2); }
+  .add-todo-input { flex: 1; border: none; background: transparent; font-size: 13px; font-family: inherit; color: var(--text); outline: none; }
+  .add-todo-input::placeholder { color: var(--text-light); }
+  .add-todo-btn { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; transition: var(--transition); }
+  .add-todo-btn:hover { background: var(--accent-hover); }
+
+  /* --- SUB-TODOS --- */
+  .sub-todo-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; padding-left: 20px; border-left: 2px solid var(--border); overflow: hidden; transition: max-height 0.25s cubic-bezier(0.4,0,0.2,1), opacity 0.2s; max-height: 1000px; opacity: 1; }
+  .sub-todo-list.collapsed { max-height: 0 !important; opacity: 0; margin-top: 0; }
+  .sub-todo-toggle { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 3px 8px 3px 4px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; border: none; background: transparent; font-family: inherit; transition: var(--transition); user-select: none; }
+  .sub-todo-toggle:hover { background: var(--bg); color: var(--text); }
+  .sub-todo-toggle .chevron { font-size: 9px; transition: transform 0.22s cubic-bezier(0.4,0,0.2,1); display: inline-block; }
+  .sub-todo-toggle.collapsed .chevron { transform: rotate(-90deg); }
+  .add-sub-todo-row { display: flex; gap: 6px; margin-top: 6px; padding-left: 20px; transition: opacity 0.2s; }
+  .add-sub-todo-row.hidden { display: none; }
+  .sub-todo-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; background: rgba(0,0,0,0.02); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: var(--transition); }
+  body.dark .sub-todo-item { background: rgba(255,255,255,0.02); }
+  .sub-todo-item:hover { border-color: var(--border-strong); }
+  .sub-todo-item.done { opacity: 0.55; }
+  .sub-todo-item.done .sub-todo-text { text-decoration: line-through; color: var(--text-muted); }
+  .sub-todo-text { font-size: 12px; color: var(--text); flex: 1; line-height: 1.4; }
+  .add-sub-todo-input { flex: 1; border: 1px dashed var(--border-strong); border-radius: 4px; padding: 4px 8px; font-size: 11px; background: var(--surface2); color: var(--text); outline: none; transition: var(--transition); }
+  .add-sub-todo-input:focus { border-color: var(--accent); background: var(--surface); }
+  .btn-sub-todo { background: transparent; color: var(--text-muted); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 11px; cursor: pointer; transition: var(--transition); }
+  .btn-sub-todo:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg); }
+
+  /* ── MODAL ── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; backdrop-filter: blur(4px); }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--surface); border-radius: 14px; width: 900px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.2); transform: scale(0.95) translateY(8px); transition: transform 0.22s cubic-bezier(0.4,0,0.2,1); border: 1px solid var(--border); }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal-header { padding: 22px 24px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .form-input, .form-select, .form-textarea { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 13.5px; font-family: inherit; color: var(--text); background: var(--surface); outline: none; transition: var(--transition); }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-select { appearance: none; cursor: pointer; }
+
+  /* ── SCREENSHOT UPLOAD (MODAL) ── */
+  .ss-paste-hint { display: flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: var(--radius-sm); font-size: 13px; color: var(--text-muted); font-weight: 500; transition: var(--transition); }
+  .ss-paste-hint strong { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--text-muted); color: var(--surface); padding: 1px 6px; border-radius: 4px; }
+  .ss-paste-hint.flash { color: var(--green); }
+  .ss-paste-hint.flash strong { background: var(--green); }
+  .ss-upload-zone { border: 2px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; transition: var(--transition); }
+  .ss-upload-zone.drag-over { border-color: var(--accent); background: var(--accent-glow); }
+  .ss-upload-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer; user-select: none; }
+  .ss-upload-label:hover { color: var(--accent); }
+  .ss-upload-limit { font-size: 11px; color: var(--text-light); margin-left: auto; }
+  .ss-previews { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ss-thumb-wrap { position: relative; width: 80px; height: 60px; border-radius: var(--radius-sm); overflow: visible; flex-shrink: 0; }
+  .ss-thumb { width: 80px; height: 60px; object-fit: cover; border-radius: var(--radius-sm); border: 2px solid var(--border); cursor: pointer; transition: var(--transition); display: block; }
+  .ss-thumb:hover { border-color: var(--accent); transform: scale(1.04); }
+  .ss-thumb-del { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; background: var(--red); color: #fff; border-radius: 50%; border: none; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; z-index: 5; transition: var(--transition); }
+  .ss-thumb-del:hover { background: #c0392b; transform: scale(1.15); }
+  .ss-empty { font-size: 12px; color: var(--text-light); padding: 4px 0; }
+
+  /* ── SCREENSHOT THUMBNAILS IN TABLE ── */
+  .td-ss { display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; }
+  .td-ss-img { width: 32px; height: 24px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); cursor: pointer; transition: var(--transition); flex-shrink: 0; }
+  .td-ss-img:hover { border-color: var(--accent); transform: scale(1.12); box-shadow: 0 2px 8px rgba(59,130,246,0.3); }
+  .td-ss-more { font-size: 10px; color: var(--text-muted); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 5px; cursor: pointer; white-space: nowrap; font-weight: 600; transition: var(--transition); }
+  .td-ss-more:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── LIGHTBOX GALLERY ── */
+  #gallery-overlay { position: fixed; inset: 0; background: rgba(5,10,20,0.92); z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.22s; backdrop-filter: blur(8px); }
+  #gallery-overlay.open { opacity: 1; pointer-events: all; }
+  .gallery-main { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 1100px; padding: 0 20px; }
+  .gallery-img-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #gallery-img { max-width: 100%; max-height: 72vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); display: block; object-fit: contain; transition: opacity 0.18s; }
+  .gallery-nav { width: 44px; height: 44px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; transition: var(--transition); flex-shrink: 0; }
+  .gallery-nav:hover { background: rgba(255,255,255,0.22); }
+  .gallery-nav:disabled { opacity: 0.25; cursor: default; }
+  .gallery-footer { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
+  .gallery-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: var(--transition); }
+  .gallery-dot.active { background: #fff; transform: scale(1.3); }
+  .gallery-close { position: fixed; top: 18px; right: 22px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: var(--transition); }
+  .gallery-close:hover { background: rgba(239,68,68,0.5); border-color: var(--red); }
+  .gallery-counter { color: rgba(255,255,255,0.55); font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+  .gallery-thumb-strip { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+  .gallery-strip-thumb { width: 54px; height: 40px; object-fit: cover; border-radius: 5px; border: 2px solid rgba(255,255,255,0.2); cursor: pointer; transition: var(--transition); opacity: 0.6; }
+  .gallery-strip-thumb.active { border-color: #fff; opacity: 1; transform: scale(1.06); }
+
+  /* ── DEADLINE BADGE ── */
+  .deadline-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 5px; font-size: 11.5px; font-weight: 700; white-space: nowrap; font-family: 'JetBrains Mono', monospace; }
+  .deadline-overdue { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+  .deadline-soon { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(249,115,22,0.25); }
+  .deadline-near { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(245,158,11,0.25); }
+  .deadline-ok { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+  .deadline-none { color: var(--text-light); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 20px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-light); }
+
+  /* ── VIEW: ZLECENIA full page ── */
+  .page { display: none; }
+  .page.active { display: flex; flex-direction: column; gap: 20px; flex: 1; min-height: 0; }
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 60px 20px; color: var(--text-muted); text-align: center; }
+  .empty-icon { font-size: 40px; opacity: 0.4; }
+  .empty-text { font-size: 15px; font-weight: 600; color: var(--text-muted); }
+  .empty-sub { font-size: 13px; color: var(--text-light); }
+
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .profile-card { display: none; }
+  }
+
+  /* ── DARK MODE ── */
+  body.dark { --bg: #0d1117; --surface: #161b22; --surface2: #1c2128; --border: #30363d; --border-strong: #484f58; --text: #e6edf3; --text-muted: #8b949e; --text-light: #484f58; --shadow-sm: 0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.2); --shadow: 0 4px 16px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.2); --shadow-lg: 0 10px 40px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3); }
+  body.dark .topbar { background: #0d1117; border-bottom: 1px solid #30363d; }
+  body.dark .sidebar { background: #0d1117; }
+  body.dark tbody tr:hover { background: #1c2128; }
+  body.dark tbody tr.active-row { background: rgba(59,130,246,0.08); }
+  body.dark thead th { background: #1c2128; }
+  body.dark .modal, body.dark .fs-modal-content { background: var(--surface); border-color: var(--border); }
+  body.dark .todo-panel { background: var(--surface); }
+
+  /* ── CALENDAR ── */
+  .calendar-container { padding: 16px; }
+  .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .calendar-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .calendar-nav-btn { background: var(--bg); border: 1px solid var(--border); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: var(--transition); }
+  .calendar-nav-btn:hover { background: var(--accent-glow); color: var(--accent); border-color: var(--accent); }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .calendar-weekday { text-align: center; font-weight: 600; color: var(--text-muted); font-size: 10px; padding: 6px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+  .calendar-day { aspect-ratio: 1.2; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--border); font-size: 11px; cursor: pointer; transition: var(--transition); background: var(--surface); position: relative; min-height: 40px; }
+  .calendar-day:hover { border-color: var(--accent); background: var(--accent-glow); }
+  .calendar-day.other-month { color: var(--text-light); background: var(--bg); }
+  .calendar-day.today { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .calendar-day.has-tasks { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.3); }
+  .calendar-day.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .calendar-day.has-tasks.selected { background: var(--accent); color: #fff; }
+  .calendar-day.has-tasks::after { content: '●'; position: absolute; bottom: 2px; font-size: 5px; color: var(--accent); font-weight: bold; }
+  .calendar-events { margin-top: 18px; }
+  .calendar-events-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .calendar-event-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 6px; cursor: pointer; transition: var(--transition); }
+  .calendar-event-item:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+  .calendar-event-date { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 3px; }
+  .calendar-event-title { font-size: 12px; color: var(--text); font-weight: 500; }
+  .calendar-event-status { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+
+  /* ── SETTINGS PAGE ── */
+  .settings-layout { display: grid; grid-template-columns: 200px 1fr; gap: 20px; flex: 1; min-height: 0; align-items: start; }
+  .settings-nav { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 8px; box-shadow: var(--shadow-sm); position: sticky; top: 0; }
+  .settings-nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: var(--transition); user-select: none; }
+  .settings-nav-item:hover { background: var(--bg); color: var(--text); }
+  .settings-nav-item.active { background: var(--accent-glow); color: var(--text); font-weight: 600; }
+  .settings-nav-item .s-icon { font-size: 15px; width: 18px; text-align: center; }
+  .settings-section { display: none; flex-direction: column; gap: 16px; }
+  .settings-section.active { display: flex; }
+  .settings-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .settings-card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .settings-card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .settings-card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .settings-card-body { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+  .avatar-upload-area { display: flex; align-items: center; gap: 20px; }
+  .avatar-preview { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--navy), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #fff; flex-shrink: 0; position: relative; overflow: hidden; box-shadow: var(--shadow); border: 3px solid var(--border); cursor: pointer; transition: var(--transition); }
+  .avatar-preview:hover .avatar-overlay { opacity: 1; }
+  .avatar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); font-size: 18px; }
+  .avatar-preview img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .avatar-upload-info { display: flex; flex-direction: column; gap: 6px; }
+  .avatar-upload-info p { font-size: 12.5px; color: var(--text-muted); }
+  .avatar-emoji-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .avatar-emoji-btn { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface2); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+  .avatar-emoji-btn:hover { border-color: var(--accent); transform: scale(1.1); }
+  .avatar-emoji-btn.selected { border-color: var(--accent); background: var(--accent-glow); }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .toggle-row:first-child { padding-top: 0; }
+  .toggle-label { display: flex; flex-direction: column; gap: 2px; }
+  .toggle-label-text { font-size: 13.5px; font-weight: 500; color: var(--text); }
+  .toggle-label-sub { font-size: 12px; color: var(--text-muted); }
+  .toggle { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--border-strong); border-radius: 24px; cursor: pointer; transition: 0.22s; }
+  .toggle-slider:before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.22s; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .toggle input:checked + .toggle-slider { background: var(--accent); }
+  .toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+  .accent-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+  .accent-dot { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: var(--transition); position: relative; }
+  .accent-dot:hover { transform: scale(1.15); }
+  .accent-dot.selected { border-color: var(--text); }
+  .accent-dot.selected::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+  .density-grid { display: flex; gap: 10px; }
+  .density-btn { flex: 1; padding: 10px 8px; border: 2px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); cursor: pointer; text-align: center; transition: var(--transition); font-family: inherit; }
+  .density-btn:hover { border-color: var(--accent); }
+  .density-btn.selected { border-color: var(--accent); background: var(--accent-glow); }
+  .density-btn .d-label { font-size: 12px; font-weight: 600; color: var(--text); margin-top: 4px; }
+  .density-btn .d-lines { display: flex; flex-direction: column; gap: var(--d-gap,4px); padding: 6px; }
+  .density-btn .d-line { height: 3px; background: var(--border-strong); border-radius: 2px; }
+  .project-list { display: flex; flex-direction: column; gap: 8px; }
+  .project-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: var(--transition); }
+  .project-row:hover { border-color: var(--border-strong); }
+  .project-color-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .project-row-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); }
+  .project-row-badge { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .add-project-row { display: flex; gap: 8px; align-items: center; }
+  .color-picker-input { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 2px; cursor: pointer; background: var(--surface); }
+  .danger-zone { border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius); overflow: hidden; }
+  .danger-zone .settings-card-header { background: rgba(239,68,68,0.05); border-bottom-color: rgba(239,68,68,0.2); }
+  .danger-zone .settings-card-title { color: var(--red); }
+  .btn-danger { background: transparent; color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+  .btn-danger:hover { background: var(--red-bg); border-color: var(--red); }
+  .shortcuts-grid { display: flex; flex-direction: column; gap: 0; }
+  .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .shortcut-row:last-child { border-bottom: none; }
+  .shortcut-label { color: var(--text-muted); }
+  .kbd-group { display: flex; gap: 4px; }
+  kbd { background: var(--surface2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text); }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: var(--surface); padding: 11px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); z-index: 999; display: flex; align-items: center; gap: 9px; transform: translateY(80px); opacity: 0; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); pointer-events: none; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-icon { font-size: 16px; }
+
+  /* ── NO SAVE WARNING BAR ── */
+  #no-save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--red); color: #fff; padding: 9px 20px; display: none; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 600; z-index: 998; cursor: pointer; transition: background 0.18s; border-top: 2px solid rgba(0,0,0,0.15); user-select: none; }
+  #no-save-bar:hover { background: #c0392b; }
+  #no-save-bar.visible { display: flex; }
+  #no-save-bar .nsb-icon { font-size: 16px; animation: nsb-pulse 2s ease-in-out infinite; }
+  #no-save-bar .nsb-link { text-decoration: underline; opacity: 0.85; font-size: 12px; }
+  @keyframes nsb-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+  .activity-item { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; padding-top: 5px; }
+  .activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .activity-content { flex: 1; }
+  .activity-text { font-size: 13px; color: var(--text); }
+  .activity-time { font-size: 11px; color: var(--text-light); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  .settings-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+</style>
+</head>
+<body>
+
+<div id="fs-modal-overlay">
+  <div class="fs-modal-content">
+    <div class="fs-modal-title">Baza danych aplikacji</div>
+    <div class="fs-modal-text">Wybierz istniejący plik JSON lub utwórz nowy, aby rozpocząć pracę. Cała baza danych aplikacji będzie zapisywana automatycznie w tym pliku na Twoim urządzeniu.</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn btn-primary" onclick="appFsPickFile()">📂 Wybierz plik JSON</button>
+      <button class="btn btn-ghost" onclick="appFsCreateFile()">➕ Utwórz nowy</button>
+    </div>
+    <div id="fs-resume-container" style="display:none; margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Znaleziono zapisaną sesję.</div>
+      <button class="btn btn-primary" onclick="appFsResumeSession()" style="width:100%; justify-content:center;">Wznów sesję (Wymaga zgody)</button>
+    </div>
+    <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:14px;text-align:center;">
+      <button class="btn btn-ghost" style="font-size:12px;color:var(--text-light);padding:4px 12px;" onclick="skipFsModal()">Pomiń — pracuj bez zapisu</button>
+    </div>
+  </div>
+</div>
+
+<div id="no-save-bar" onclick="openFsModal()">
+  <span class="nsb-icon">⚠️</span>
+  <span>Brak lokalizacji zapisu — dane nie będą zapisywane po zamknięciu aplikacji.</span>
+  <span class="nsb-link">Kliknij aby wybrać plik</span>
+</div>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📋</div>
+    <div class="logo-text">Grafik Pracy<br><span>2026</span></div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">⊞</span> Dashboard
+    </div>
+    <div class="nav-item" data-page="zlecenia" onclick="navigate('zlecenia')">
+      <span class="nav-icon">≡</span> Zlecenia
+    </div>
+    <div class="nav-item" data-page="calendar" onclick="navigate('calendar')">
+      <span class="nav-icon">📅</span> Kalendarz
+    </div>
+    <div class="nav-item add" onclick="openModal()">
+      <span class="nav-icon">＋</span> Nowe zlecenie
+    </div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="nav-item" data-page="settings" onclick="navigate('settings')">
+      <span class="nav-icon">⚙</span> Ustawienia
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-badge" id="topbar-badge">LIVE</div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip" onclick="navigate('settings')" title="Ustawienia profilu">
+        <div class="avatar">PN</div>
+        <div class="user-info">
+          <div class="user-name">Patryk Nowak</div>
+          <div class="user-role">Pracownik przy produkcji</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content" id="main-content">
+
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Do zrobienia</div>
+          <div class="stat-value" id="stat-todo">0</div>
+          <div class="stat-bar-wrap"><div class="stat-bar gray" id="stat-bar-todo" style="width:0%"></div></div>
+          <div class="stat-tag gray">▪ Nowe</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">W trakcie realizacji</div>
+          <div class="stat-value" id="stat-inprogress">0</div>
+          <div class="stat-bar-wrap"><div class="stat-bar" id="stat-bar-inprogress" style="width:0%"></div></div>
+          <div class="stat-tag blue">● Aktywne</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Czeka na info</div>
+          <div class="stat-value" id="stat-waiting">0</div>
+          <div class="stat-bar-wrap"><div class="stat-bar yellow" id="stat-bar-waiting" style="width:0%"></div></div>
+          <div class="stat-tag yellow">⏸ Wstrzymane</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Wszystkie zlecenia</div>
+          <div class="stat-value" id="stat-orders">0</div>
+          <div class="stat-bar-wrap"><div class="stat-bar yellow" id="stat-bar-orders" style="width:0%"></div></div>
+          <div class="stat-tag yellow">↗ Łącznie</div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-header">
+            <div class="profile-avatar">PN</div>
+            <div>
+              <div class="profile-name">Patryk Nowak</div>
+              <div class="profile-pos">Pracownik przy produkcji</div>
+            </div>
+          </div>
+          <div class="profile-fields">
+            <div class="profile-field">
+              <span class="pf-label">Pracownik</span>
+              <span class="pf-val pf-val-name">Patryk Nowak</span>
+            </div>
+            <div class="profile-field">
+              <span class="pf-label">Stanowisko</span>
+              <span class="pf-val pf-val-role">Przy produkcji</span>
+            </div>
+            <div class="profile-field">
+              <span class="pf-label">Organizacja</span>
+              <span class="pf-badge pf-val-org">FKP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-section">
+        <div class="table-header">
+          <div class="table-title">Zlecenia</div>
+          <div class="table-actions">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Szukaj..." id="search-input" oninput="filterTable()">
+            </div>
+            <div style="position:relative">
+              <button class="btn btn-ghost" onclick="toggleFilter(event)">⊟ Filtruj</button>
+              <div id="filter-dropdown" style="display:none;position:absolute;top:38px;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;z-index:50;min-width:200px;box-shadow:var(--shadow);font-size:13px;flex-direction:column;gap:8px;">
+                <div style="font-weight:700;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;">Status</div>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--text)"><input type="checkbox" id="f-todo" onchange="filterTable()" checked> Do zrobienia</label>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--text)"><input type="checkbox" id="f-inprogress" onchange="filterTable()" checked> W trakcie</label>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--text)"><input type="checkbox" id="f-waiting" onchange="filterTable()" checked> Czeka na info</label>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--text)"><input type="checkbox" id="f-completed" onchange="filterTable()"> Zakończone</label>
+                <div style="font-weight:700;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin:8px 0 2px;border-top:1px solid var(--border);padding-top:8px;">Projekt</div>
+                <div id="f-projects-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+                <div style="font-weight:700;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin:8px 0 2px;border-top:1px solid var(--border);padding-top:8px;">Zamówienie</div>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--text)"><input type="checkbox" id="f-has-order" onchange="filterTable()"> Tylko z zamówieniem</label>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="openModal()">＋ Nowe zlecenie</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lp.</th>
+                <th>Projekt</th>
+                <th>Start</th>
+                <th>Stop</th>
+                <th>Termin</th>
+                <th>Zleceniodawca</th>
+                <th>Opis</th>
+                <th>Status</th>
+                <th>Zamówienie</th>
+                <th>Link</th>
+                <th>SS</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><div class="page" id="page-zlecenia">
+      <div class="table-section" style="flex:1">
+        <div class="table-header">
+          <div class="table-title">Wszystkie zlecenia</div>
+          <div class="table-actions">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Szukaj..." id="search-input2" oninput="filterTable2()">
+            </div>
+            <button class="btn btn-primary" onclick="openModal()">＋ Nowe zlecenie</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lp.</th>
+                <th>Projekt</th>
+                <th>Start</th>
+                <th>Stop</th>
+                <th>Termin</th>
+                <th>Zleceniodawca</th>
+                <th>Opis</th>
+                <th>Status</th>
+                <th>Zamówienie</th>
+                <th>Link</th>
+                <th>SS</th>
+              </tr>
+            </thead>
+            <tbody id="table-body2"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-calendar">
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <button class="calendar-nav-btn" onclick="previousMonth()">←</button>
+          <div class="calendar-title" id="calendar-month-year">...</div>
+          <button class="calendar-nav-btn" onclick="nextMonth()">→</button>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+        <div class="calendar-events">
+          <div class="calendar-events-title">Zlecenia na wybrany dzień</div>
+          <div id="calendar-events-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-settings">
+      <div class="settings-layout">
+        <div class="settings-nav">
+          <div class="settings-nav-item active" data-stab="profil" onclick="switchSettingsTab('profil')"><span class="s-icon">👤</span> Profil</div>
+          <div class="settings-nav-item" data-stab="wyglad" onclick="switchSettingsTab('wyglad')"><span class="s-icon">🎨</span> Wygląd</div>
+          <div class="settings-nav-item" data-stab="projekty" onclick="switchSettingsTab('projekty')"><span class="s-icon">📁</span> Projekty</div>
+          <div class="settings-nav-item" data-stab="skroty" onclick="switchSettingsTab('skroty')"><span class="s-icon">⌨</span> Skróty</div>
+          <div class="settings-nav-item" data-stab="dane" onclick="switchSettingsTab('dane')"><span class="s-icon">💾</span> Dane i Pliki</div>
+        </div>
+        
+        <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
+          <div class="settings-section active" id="stab-profil">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div><div class="settings-card-title">Zdjęcie profilowe</div><div class="settings-card-sub">Prześlij własne zdjęcie lub wybierz emoji</div></div>
+              </div>
+              <div class="settings-card-body">
+                <div class="avatar-upload-area">
+                  <div class="avatar-preview" id="avatar-preview-big" onclick="document.getElementById('avatar-file-input').click()">
+                    <span id="avatar-initials-big">PN</span>
+                    <div class="avatar-overlay">📷</div>
+                  </div>
+                  <div class="avatar-upload-info">
+                    <p>Kliknij na avatar aby wgrać zdjęcie (JPG, PNG max 2MB)</p>
+                    <div style="display:flex;gap:8px;margin-top:4px;">
+                      <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" onclick="document.getElementById('avatar-file-input').click()">📂 Wgraj plik</button>
+                      <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" onclick="removeAvatar()">🗑 Usuń</button>
+                    </div>
+                    <input type="file" id="avatar-file-input" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+                  </div>
+                </div>
+                <div class="settings-divider"></div>
+                <div>
+                  <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Lub wybierz emoji</div>
+                  <div class="avatar-emoji-grid" id="avatar-emoji-grid"></div>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div><div class="settings-card-title">Dane osobowe</div><div class="settings-card-sub">Informacje wyświetlane w aplikacji</div></div>
+              </div>
+              <div class="settings-card-body">
+                <div class="form-row">
+                  <div class="form-group"><label>Imię i nazwisko</label><input class="form-input" type="text" id="s-name" placeholder="np. Jan Kowalski"></div>
+                  <div class="form-group"><label>Inicjały (avatar)</label><input class="form-input" type="text" id="s-initials" maxlength="2" placeholder="np. JK" style="font-family:'JetBrains Mono',monospace;letter-spacing:2px;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label>Stanowisko</label><input class="form-input" type="text" id="s-role" placeholder="np. Pracownik przy produkcji"></div>
+                  <div class="form-group"><label>Organizacja</label><input class="form-input" type="text" id="s-org" placeholder="np. FKP"></div>
+                </div>
+                <div class="form-group"><label>Email (opcjonalnie)</label><input class="form-input" type="email" id="s-email" placeholder="jan.kowalski@firma.pl"></div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                  <button class="btn btn-ghost" onclick="resetProfileForm()">Anuluj</button>
+                  <button class="btn btn-primary" onclick="saveProfile()">💾 Zapisz profil</button>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-header"><div class="settings-card-title">📋 Ostatnia aktywność</div></div>
+              <div class="settings-card-body" style="padding-top:8px;padding-bottom:8px;">
+                <div class="activity-list" id="activity-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section" id="stab-wyglad">
+            <div class="settings-card">
+              <div class="settings-card-header"><div class="settings-card-title">Motyw aplikacji</div></div>
+              <div class="settings-card-body">
+                <div class="toggle-row">
+                  <div class="toggle-label"><div class="toggle-label-text">🌙 Tryb ciemny</div><div class="toggle-label-sub">Ciemne tło dla komfortowej pracy wieczorem</div></div>
+                  <label class="toggle"><input type="checkbox" id="toggle-dark" onchange="toggleDarkMode(this.checked)"><span class="toggle-slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                  <div class="toggle-label"><div class="toggle-label-text">✨ Animacje interfejsu</div><div class="toggle-label-sub">Przejścia i efekty hover</div></div>
+                  <label class="toggle"><input type="checkbox" id="toggle-anim" checked onchange="toggleAnimations(this.checked)"><span class="toggle-slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                  <div class="toggle-label"><div class="toggle-label-text">🕐 Zegar w topbarze</div><div class="toggle-label-sub">Wyświetla aktualny czas obok tytułu</div></div>
+                  <label class="toggle"><input type="checkbox" id="toggle-clock" onchange="toggleClock(this.checked)"><span class="toggle-slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                  <div class="toggle-label"><div class="toggle-label-text">🔢 Numery wierszy</div><div class="toggle-label-sub">Pokaż kolumnę Lp. w tabeli</div></div>
+                  <label class="toggle"><input type="checkbox" id="toggle-lp" checked onchange="toggleLp(this.checked)"><span class="toggle-slider"></span></label>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-header"><div class="settings-card-title">Kolor akcentu</div></div>
+              <div class="settings-card-body">
+                <div class="accent-grid" id="accent-grid"></div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+                  <div style="font-size:12.5px;color:var(--text-muted);font-weight:500;">Własny kolor:</div>
+                  <input type="color" id="custom-accent" class="color-picker-input" value="#3b82f6" oninput="setAccentColor(this.value, null)">
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-header"><div class="settings-card-title">Gęstość tabeli</div></div>
+              <div class="settings-card-body">
+                <div class="density-grid">
+                  <button class="density-btn selected" id="density-compact" onclick="setDensity('compact')">
+                    <div class="d-lines" style="--d-gap:3px"><div class="d-line"></div><div class="d-line"></div><div class="d-line"></div><div class="d-line"></div></div>
+                    <div class="d-label">Kompakt</div>
+                  </button>
+                  <button class="density-btn" id="density-normal" onclick="setDensity('normal')">
+                    <div class="d-lines" style="--d-gap:6px"><div class="d-line"></div><div class="d-line"></div><div class="d-line"></div></div>
+                    <div class="d-label">Normalny</div>
+                  </button>
+                  <button class="density-btn" id="density-relaxed" onclick="setDensity('relaxed')">
+                    <div class="d-lines" style="--d-gap:10px"><div class="d-line"></div><div class="d-line"></div></div>
+                    <div class="d-label">Luźny</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section" id="stab-projekty">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <div><div class="settings-card-title">Zarządzanie projektami</div><div class="settings-card-sub">Dodaj własne skróty i kolory</div></div>
+                <button class="btn btn-primary" style="font-size:12px;padding:6px 12px;" onclick="showAddProject()">＋ Dodaj</button>
+              </div>
+              <div class="settings-card-body">
+                <div class="project-list" id="project-list"></div>
+                <div id="add-project-form" style="display:none;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:4px;">
+                  <div id="new-proj-title" style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Nowy projekt</div>
+                  <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+                    <div class="form-group" style="flex:1;min-width:90px;"><label>Skrót (max 8)</label><input class="form-input" type="text" id="new-proj-key" maxlength="8" placeholder="PROD" style="font-family:'JetBrains Mono',monospace;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"></div>
+                    <div class="form-group" style="flex:2;min-width:140px;"><label>Pełna nazwa</label><input class="form-input" type="text" id="new-proj-name" placeholder="np. Produkcja główna"></div>
+                    <div class="form-group"><label>Kolor</label><input type="color" id="new-proj-color" class="color-picker-input" value="#3b82f6"></div>
+                    <div style="display:flex;gap:6px;">
+                      <button class="btn btn-ghost btn-icon" onclick="hideAddProject()">✕</button>
+                      <button class="btn btn-primary" onclick="saveProject()">Zapisz</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section" id="stab-skroty">
+            <div class="settings-card">
+              <div class="settings-card-header"><div class="settings-card-title">Skróty klawiszowe</div></div>
+              <div class="settings-card-body" style="padding-top:6px;padding-bottom:6px;">
+                <div class="shortcuts-grid">
+                  <div class="shortcut-row"><span class="shortcut-label">Nowe zlecenie</span><div class="kbd-group"><kbd>Ctrl</kbd><kbd>N</kbd></div></div>
+                  <div class="shortcut-row"><span class="shortcut-label">Szukaj w tabeli</span><div class="kbd-group"><kbd>Ctrl</kbd><kbd>F</kbd></div></div>
+                  <div class="shortcut-row"><span class="shortcut-label">Zamknij panel / modal</span><div class="kbd-group"><kbd>Esc</kbd></div></div>
+                  <div class="shortcut-row"><span class="shortcut-label">Dashboard</span><div class="kbd-group"><kbd>Ctrl</kbd><kbd>1</kbd></div></div>
+                  <div class="shortcut-row"><span class="shortcut-label">Zlecenia</span><div class="kbd-group"><kbd>Ctrl</kbd><kbd>2</kbd></div></div>
+                  <div class="shortcut-row"><span class="shortcut-label">Ustawienia</span><div class="kbd-group"><kbd>Ctrl</kbd><kbd>,</kbd></div></div>
+                  <div class="shortcut-row"><span class="shortcut-label">Przełącz tryb ciemny</span><div class="kbd-group"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>D</kbd></div></div>
+                  <div class="shortcut-row"><span class="shortcut-label">Zapisz formularz</span><div class="kbd-group"><kbd>Ctrl</kbd><kbd>Enter</kbd></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section" id="stab-dane">
+            <div class="settings-card">
+              <div class="settings-card-header"><div class="settings-card-title">Zarządzanie plikiem bazy danych</div></div>
+              <div class="settings-card-body">
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                    <div><div style="font-size:13.5px;font-weight:600;color:var(--text);">📂 Zmień plik bazy danych</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Wybierz inny plik JSON jako główne źródło danych</div></div>
+                    <button class="btn btn-ghost" onclick="appFsPickFile()">Wybierz plik</button>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                    <div><div style="font-size:13.5px;font-weight:600;color:var(--text);">💾 Wymuś zapis</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Aplikacja zapisuje się automatycznie, ale możesz to zrobić ręcznie</div></div>
+                    <button class="btn btn-ghost" onclick="saveData()">Zapisz</button>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                    <div><div style="font-size:13.5px;font-weight:600;color:var(--text);">🔄 Odśwież dane z pliku</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Wczytaj ponownie dane z zapisanego pliku JSON</div></div>
+                    <button class="btn btn-ghost" onclick="appFsLoadData()">Wczytaj</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-header"><div class="settings-card-title">Eksport / Import CSV</div></div>
+              <div class="settings-card-body">
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                    <div><div style="font-size:13.5px;font-weight:600;color:var(--text);">📤 Eksportuj dane ręcznie (JSON)</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Pobierz poboczną kopię pliku bazy</div></div>
+                    <button class="btn btn-ghost" onclick="exportData()">Eksportuj</button>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                    <div><div style="font-size:13.5px;font-weight:600;color:var(--text);">📋 Eksportuj jako CSV</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Otwórz w Excelu lub arkuszu kalkulacyjnym</div></div>
+                    <button class="btn btn-ghost" onclick="exportCSV()">Eksportuj CSV</button>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                    <div><div style="font-size:13.5px;font-weight:600;color:var(--text);">📥 Importuj z CSV</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Wczytaj zlecenia z pliku CSV (separator: średnik)</div></div>
+                    <button class="btn btn-ghost" onclick="triggerImportCSV()">Importuj CSV</button>
+                    <input type="file" id="csv-import-input" accept=".csv" style="display:none" onchange="importCSV(event)">
+                  </div>
+                  <div id="csv-import-preview" style="display:none;flex-direction:column;gap:8px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);"></div>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card danger-zone">
+              <div class="settings-card-header"><div><div class="settings-card-title">⚠ Strefa niebezpieczna</div><div class="settings-card-sub" style="color:var(--text-muted)">Nieodwracalne operacje</div></div></div>
+              <div class="settings-card-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--red-bg);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius-sm);">
+                  <div><div style="font-size:13.5px;font-weight:600;color:var(--red);">🗑 Usuń wszystkie zlecenia</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Trwale usuwa całą listę zleceń z bazy</div></div>
+                  <button class="btn btn-danger" onclick="confirmDeleteAll()">Usuń wszystko</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div></div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon">✅</span><span id="toast-msg">Zapisano!</span></div>
+
+<div class="todo-overlay" id="todo-overlay" onclick="closeTodo(event)"></div>
+<div class="todo-panel" id="todo-panel">
+  <div class="todo-panel-header">
+    <div class="todo-header-row">
+      <div class="todo-zlecenie-info">
+        <div class="todo-zlecenie-num" id="todo-zl-num">Zlecenie #363</div>
+        <div class="todo-zlecenie-title" id="todo-zl-title">uzupełnić visualizerung</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" id="edit-zlecenie-btn" style="padding:4px 8px;font-size:12px;">✏️ Edytuj</button>
+        <button class="close-btn" onclick="closeTodoPanel()">✕</button>
+      </div>
+    </div>
+    <div class="todo-meta" id="todo-meta"></div>
+  </div>
+  <div class="todo-tabs">
+    <div class="todo-tab active" id="tab-todo" onclick="switchTab('todo')">
+      To-Do <span class="count" id="count-todo">0</span>
+    </div>
+    <div class="todo-tab" id="tab-inprogress" onclick="switchTab('inprogress')">
+      W trakcie <span class="count" id="count-inprogress">0</span>
+    </div>
+    <div class="todo-tab" id="tab-waiting" onclick="switchTab('waiting')">
+      Czeka na info <span class="count" id="count-waiting">0</span>
+    </div>
+    <div class="todo-tab" id="tab-completed" onclick="switchTab('completed')">
+      Zakończone <span class="count" id="count-completed">0</span>
+    </div>
+  </div>
+  <div class="todo-body" id="todo-body">
+    <div class="add-todo-row">
+      <input class="add-todo-input" type="text" placeholder="Dodaj nowe zadanie…" id="new-todo-input" onkeydown="handleNewTodo(event)">
+      <button class="add-todo-btn" onclick="addTodoItem()">+ Dodaj</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="handleModalClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="m-modal-title">➕ Nowe zlecenie</div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Projekt</label>
+          <select class="form-select" id="m-projekt">
+            <option value="WWM">WWM</option>
+            <option value="FKU">FKU</option>
+            <option value="DEVK">DEVK</option>
+            <option value="HOV">HOV</option>
+            <option value="Inne">Inne</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Zleceniodawca</label>
+          <input class="form-input" type="text" placeholder="np. drugie, czwarte…" id="m-zleceniodawca">
+        </div>
+      </div>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div class="form-group">
+          <label>Data start</label>
+          <input class="form-input" type="date" id="m-start">
+        </div>
+        <div class="form-group">
+          <label>Data stop</label>
+          <input class="form-input" type="date" id="m-stop">
+        </div>
+        <div class="form-group">
+          <label>⏰ Termin realizacji</label>
+          <input class="form-input" type="date" id="m-termin" style="border-color: var(--orange); background: var(--orange-bg);" onfocus="this.style.borderColor='var(--accent)';this.style.background='var(--surface)'" onblur="updateTerminStyle(this)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Opis zlecenia</label>
+        <textarea class="form-textarea" placeholder="Opisz zadanie…" id="m-opis"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Link</label>
+          <input class="form-input" type="text" placeholder="https://..." id="m-link" style="font-family:'JetBrains Mono',monospace;">
+        </div>
+        <div class="form-group" style="justify-content:flex-end;padding-top:20px;">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--text);">
+            <input type="checkbox" id="m-zamowienie" style="width:18px;height:18px;cursor:pointer;">
+            Zlecenie ma zamówienie
+          </label>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-select" id="m-status" onchange="updateStatusUI()">
+            <option value="todo">Do zrobienia</option>
+            <option value="inprogress">W trakcie</option>
+            <option value="waiting">Czeka na info</option>
+            <option value="completed">Zakończone</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Screenshoty <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-light);">(max 3, kliknij miniaturkę aby zobaczyć pełny rozmiar)</span></label>
+        <div class="ss-upload-zone" id="ss-upload-zone" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleSsDrop(event)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="ss-paste-hint" id="ss-paste-hint">
+                <span style="font-size:16px;">📋</span>
+                <span><strong>Ctrl+V</strong> aby wkleić screenshot</span>
+              </div>
+              <span style="color:var(--border-strong);font-size:12px;">lub</span>
+              <label class="ss-upload-label" for="ss-file-input" style="margin:0;">
+                <span style="font-size:14px;">📂</span> wybierz plik
+              </label>
+            </div>
+            <span class="ss-upload-limit" id="ss-limit-text">0/3</span>
+          </div>
+          <input type="file" id="ss-file-input" accept="image/*" multiple style="display:none" onchange="handleSsUpload(event)">
+          <div class="ss-previews" id="ss-previews">
+            <div class="ss-empty" id="ss-empty-msg">Brak dodanych screenshotów</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Anuluj</button>
+      <button class="btn btn-primary" onclick="saveZlecenie()">💾 Zapisz zlecenie</button>
+    </div>
+  </div>
+</div>
+
+<!-- GALLERY LIGHTBOX -->
+<div id="gallery-overlay" onclick="handleGalleryOverlayClick(event)">
+  <button class="gallery-close" onclick="closeGallery()">✕</button>
+  <div class="gallery-main">
+    <button class="gallery-nav" id="gallery-prev" onclick="galleryNav(-1)">‹</button>
+    <div class="gallery-img-wrap">
+      <img id="gallery-img" src="" alt="Screenshot">
+    </div>
+    <button class="gallery-nav" id="gallery-next" onclick="galleryNav(1)">›</button>
+  </div>
+  <div class="gallery-footer">
+    <div class="gallery-thumb-strip" id="gallery-strip"></div>
+  </div>
+  <div class="gallery-footer" style="margin-top:8px;">
+    <span class="gallery-counter" id="gallery-counter">1 / 1</span>
+  </div>
+</div>
+
+<script>
+// Rejestracja Service Workera dla PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => console.log('Service Worker zarejestrowany!', reg))
+      .catch(err => console.log('Błąd rejestracji Service Workera:', err));
+  });
+}
+
+// ──────────────────────────────────────────────
+//  FILE SYSTEM API & INDEXED DB (LOCAL STORAGE REPLACED)
+// ──────────────────────────────────────────────
+let mainFileHandle = null;
+const IDB_NAME = 'GrafikPracyDB';
+const IDB_STORE = 'files';
+
+function initIDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(IDB_NAME, 1);
+    request.onupgradeneeded = (e) => {
+      e.target.result.createObjectStore(IDB_STORE);
+    };
+    request.onsuccess = (e) => resolve(e.target.result);
+    request.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function saveHandleToIDB(handle) {
+  const db = await initIDB();
+  const tx = db.transaction(IDB_STORE, 'readwrite');
+  tx.objectStore(IDB_STORE).put(handle, 'mainDbFile');
+  return new Promise(resolve => tx.oncomplete = resolve);
+}
+
+async function getHandleFromIDB() {
+  const db = await initIDB();
+  return new Promise(resolve => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const request = tx.objectStore(IDB_STORE).get('mainDbFile');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => resolve(null);
+  });
+}
+
+async function verifyPermission(fileHandle, readWrite) {
+  const options = { mode: readWrite ? 'readwrite' : 'read' };
+  if ((await fileHandle.queryPermission(options)) === 'granted') {
+    return true;
+  }
+  if ((await fileHandle.requestPermission(options)) === 'granted') {
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  const handle = await getHandleFromIDB();
+  if (handle) {
+    const options = { mode: 'readwrite' };
+    const permission = await handle.queryPermission(options);
+    if (permission === 'granted') {
+      mainFileHandle = handle;
+      await appFsLoadData();
+    } else {
+      document.getElementById('fs-modal-overlay').classList.add('open');
+      document.getElementById('fs-resume-container').style.display = 'block';
+    }
+  } else {
+    document.getElementById('fs-modal-overlay').classList.add('open');
+  }
+});
+
+function skipFsModal() {
+  document.getElementById('fs-modal-overlay').classList.remove('open');
+  document.getElementById('no-save-bar').classList.add('visible');
+  initializeApp();
+}
+
+function openFsModal() {
+  document.getElementById('fs-modal-overlay').classList.add('open');
+}
+
+function hideNoSaveBar() {
+  document.getElementById('no-save-bar').classList.remove('visible');
+}
+
+async function appFsResumeSession() {
+  const handle = await getHandleFromIDB();
+  if (handle && await verifyPermission(handle, true)) {
+    mainFileHandle = handle;
+    await appFsLoadData();
+    document.getElementById('fs-modal-overlay').classList.remove('open');
+    hideNoSaveBar();
+  } else {
+    showToast('Odmowa dostępu do pliku', '❌');
+  }
+}
+
+async function appFsPickFile() {
+  try {
+    const [fileHandle] = await window.showOpenFilePicker({
+      types: [{ description: 'JSON Database', accept: { 'application/json': ['.json'] } }]
+    });
+    mainFileHandle = fileHandle;
+    await saveHandleToIDB(fileHandle);
+    await appFsLoadData();
+    document.getElementById('fs-modal-overlay').classList.remove('open');
+    hideNoSaveBar();
+    showToast('Plik wczytany!', '📂');
+  } catch (err) {
+    console.error('Wybór pliku anulowany lub błąd', err);
+  }
+}
+
+async function appFsCreateFile() {
+  try {
+    const fileHandle = await window.showSaveFilePicker({
+      suggestedName: 'grafik-baza.json',
+      types: [{ description: 'JSON Database', accept: { 'application/json': ['.json'] } }]
+    });
+    mainFileHandle = fileHandle;
+    await saveHandleToIDB(fileHandle);
+    await saveData();
+    document.getElementById('fs-modal-overlay').classList.remove('open');
+    hideNoSaveBar();
+    initializeApp();
+    showToast('Nowy plik utworzony!', '✨');
+  } catch (err) {
+    console.error('Tworzenie pliku anulowane lub błąd', err);
+  }
+}
+
+async function appFsLoadData() {
+  if (!mainFileHandle) return;
+  try {
+    const file = await mainFileHandle.getFile();
+    const contents = await file.text();
+    if (contents) {
+      const data = JSON.parse(contents);
+      zlecenia = data.zlecenia || [];
+      
+      // Migracja statusów
+      zlecenia.forEach(zl => {
+        if (zl.status === 'done') zl.status = 'inprogress';
+        if (zl.todos) {
+          zl.todos.forEach(t => { if (t.status === 'done') t.status = 'todo'; });
+        }
+      });
+      
+      userProfile = { ...userProfile, ...(data.userProfile || {}) };
+      customProjects = data.customProjects || customProjects;
+      activityLog = data.activityLog || [];
+      appSettings = { ...appSettings, ...(data.appSettings || {}) };
+    }
+    
+    applySettings();
+    initializeApp();
+  } catch (e) {
+    console.error("Błąd podczas odczytu pliku z danymi:", e);
+    showToast('Błąd odczytu pliku!', '❌');
+  }
+}
+
+// ──────────────────────────────────────────────
+//  DATA STATE
+// ──────────────────────────────────────────────
+const PROJECTS = { WWM: 'p-wwm', FKU: 'p-fku', DEVK: 'p-devk', HOV: 'p-hov' };
+
+let zlecenia = [];
+let customProjects = [
+  { key:'WWM', name:'Window & Wall Management', color:'#1d4ed8' },
+  { key:'FKU', name:'Fabryka Konstrukcji Użytkowych', color:'#92400e' },
+  { key:'DEVK', name:'Development Karoseria', color:'#166534' },
+  { key:'HOV', name:'Hovarta', color:'#9d174d' },
+];
+
+// ──────────────────────────────────────────────
+//  SCREENSHOT STATE
+// ──────────────────────────────────────────────
+let modalScreenshots = []; // [{data: base64string}] tymczasowe podczas edycji modala
+
+function renderModalSsPreviews() {
+  const container = document.getElementById('ss-previews');
+  const emptyMsg = document.getElementById('ss-empty-msg');
+  const limitText = document.getElementById('ss-limit-text');
+  const uploadZone = document.getElementById('ss-upload-zone');
+
+  limitText.textContent = `${modalScreenshots.length}/3`;
+
+  if (modalScreenshots.length === 0) {
+    container.innerHTML = '<div class="ss-empty" id="ss-empty-msg">Brak dodanych screenshotów</div>';
+    uploadZone.style.cursor = 'pointer';
+    uploadZone.onclick = () => document.getElementById('ss-file-input').click();
+    return;
+  }
+
+  uploadZone.onclick = null; // nie otwieraj pliku po kliknięciu strefy gdy są zdjęcia
+  container.innerHTML = modalScreenshots.map((ss, i) => `
+    <div class="ss-thumb-wrap">
+      <img class="ss-thumb" src="${ss.data}" alt="Screenshot ${i+1}" onclick="openGalleryFromModal(${i})" title="Kliknij aby podejrzeć">
+      <button class="ss-thumb-del" onclick="removeSsFromModal(${i})" title="Usuń screenshot">✕</button>
+    </div>
+  `).join('');
+
+  if (modalScreenshots.length < 3) {
+    container.innerHTML += `
+      <div class="ss-thumb-wrap" style="display:flex;align-items:center;justify-content:center;width:80px;height:60px;border:2px dashed var(--border-strong);border-radius:var(--radius-sm);cursor:pointer;transition:var(--transition);"
+           onclick="document.getElementById('ss-file-input').click()"
+           onmouseover="this.style.borderColor='var(--accent)'"
+           onmouseout="this.style.borderColor='var(--border-strong)'">
+        <span style="font-size:20px;color:var(--text-light);">+</span>
+      </div>
+    `;
+  }
+}
+
+function handleSsUpload(event) {
+  const files = Array.from(event.target.files);
+  processNewSsFiles(files);
+  event.target.value = ''; // reset input
+}
+
+function handleSsDrop(event) {
+  event.preventDefault();
+  document.getElementById('ss-upload-zone').classList.remove('drag-over');
+  const files = Array.from(event.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  processNewSsFiles(files);
+}
+
+function processNewSsFiles(files) {
+  const remaining = 3 - modalScreenshots.length;
+  if (remaining <= 0) { showToast('Maksymalnie 3 screenshoty na zlecenie', '⚠️'); return; }
+
+  const toProcess = files.slice(0, remaining);
+  let loaded = 0;
+
+  toProcess.forEach(file => {
+    if (file.size > 3 * 1024 * 1024) { showToast(`${file.name}: plik za duży (max 3MB)`, '⚠️'); loaded++; return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      modalScreenshots.push({ data: e.target.result });
+      loaded++;
+      if (loaded === toProcess.length) renderModalSsPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  if (files.length > remaining) {
+    showToast(`Dodano tylko ${remaining} z ${files.length} plików (limit 3)`, '⚠️');
+  }
+}
+
+function removeSsFromModal(index) {
+  modalScreenshots.splice(index, 1);
+  renderModalSsPreviews();
+}
+
+function openGalleryFromModal(index) {
+  const imgs = modalScreenshots.map(s => s.data);
+  openGalleryWithImgs(imgs, index);
+}
+
+// ──────────────────────────────────────────────
+//  GALLERY LIGHTBOX
+// ──────────────────────────────────────────────
+let galleryImgs = [];
+let galleryIndex = 0;
+
+function openGallery(zlecenieId, startIndex = 0) {
+  const z = zlecenia.find(x => x.id === zlecenieId);
+  if (!z || !z.screenshots || !z.screenshots.length) return;
+  openGalleryWithImgs(z.screenshots.map(s => s.data), startIndex);
+}
+
+function openGalleryWithImgs(imgs, startIndex = 0) {
+  if (!imgs.length) return;
+  galleryImgs = imgs;
+  galleryIndex = startIndex;
+  renderGallery();
+  document.getElementById('gallery-overlay').classList.add('open');
+}
+
+function renderGallery() {
+  const img = document.getElementById('gallery-img');
+  img.style.opacity = '0';
+  setTimeout(() => {
+    img.src = galleryImgs[galleryIndex];
+    img.style.opacity = '1';
+  }, 80);
+
+  document.getElementById('gallery-counter').textContent = `${galleryIndex + 1} / ${galleryImgs.length}`;
+  document.getElementById('gallery-prev').disabled = galleryIndex === 0;
+  document.getElementById('gallery-next').disabled = galleryIndex === galleryImgs.length - 1;
+
+  const strip = document.getElementById('gallery-strip');
+  strip.innerHTML = galleryImgs.map((src, i) =>
+    `<img class="gallery-strip-thumb ${i === galleryIndex ? 'active' : ''}" src="${src}" onclick="galleryGoTo(${i})" alt="Screenshot ${i+1}">`
+  ).join('');
+}
+
+function galleryNav(dir) {
+  galleryIndex = Math.max(0, Math.min(galleryImgs.length - 1, galleryIndex + dir));
+  renderGallery();
+}
+
+function galleryGoTo(i) {
+  galleryIndex = i;
+  renderGallery();
+}
+
+function closeGallery() {
+  document.getElementById('gallery-overlay').classList.remove('open');
+  galleryImgs = [];
+  galleryIndex = 0;
+}
+
+function handleGalleryOverlayClick(e) {
+  if (e.target === document.getElementById('gallery-overlay')) closeGallery();
+}
+
+// ──────────────────────────────────────────────
+//  CLIPBOARD PASTE (Ctrl+V) → SCREENSHOT
+// ──────────────────────────────────────────────
+document.addEventListener('paste', e => {
+  const modal = document.getElementById('modal-overlay');
+  if (!modal.classList.contains('open')) return; // tylko gdy modal jest otwarty
+
+  const items = Array.from(e.clipboardData.items);
+  const imageItems = items.filter(item => item.type.startsWith('image/'));
+  if (!imageItems.length) return;
+
+  e.preventDefault();
+
+  if (modalScreenshots.length >= 3) {
+    showToast('Maksymalnie 3 screenshoty na zlecenie', '⚠️');
+    return;
+  }
+
+  const remaining = 3 - modalScreenshots.length;
+  const toProcess = imageItems.slice(0, remaining);
+
+  toProcess.forEach(item => {
+    const file = item.getAsFile();
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      modalScreenshots.push({ data: ev.target.result });
+      renderModalSsPreviews();
+      // Mignięcie zielonego koloru na hint
+      const hint = document.getElementById('ss-paste-hint');
+      if (hint) {
+        hint.classList.add('flash');
+        setTimeout(() => hint.classList.remove('flash'), 700);
+      }
+      showToast('Screenshot wklejony!', '📋');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  if (imageItems.length > remaining) {
+    showToast(`Dodano tylko ${remaining} z ${imageItems.length} obrazów (limit 3)`, '⚠️');
+  }
+});
+
+// Thumbnail helper for table row
+function ssThumbnails(z) {
+  const ss = z.screenshots || [];
+  if (!ss.length) return '<span class="dash">—</span>';
+  const thumbs = ss.map((s, i) =>
+    `<img class="td-ss-img" src="${s.data}" alt="SS" onclick="event.stopPropagation();openGallery(${z.id},${i})" title="Kliknij aby otworzyć galerię">`
+  ).join('');
+  return `<div class="td-ss">${thumbs}</div>`;
+}
+
+let userProfile = {
+  name: 'Patryk Nowak', initials: 'PN', role: 'Pracownik przy produkcji',
+  org: 'FKP', email: '', avatarEmoji: null, avatarImg: null,
+};
+
+let activityLog = [];
+let appSettings = { dark: false, anim: true, clock: false, lp: true, accent: '#3b82f6', density: 'compact' };
+let editingZlecenieId = null;
+let editingProjectIndex = null; // Zmienna śledząca tryb edycji projektu
+
+function initializeApp() {
+  renderProjectList(); // Inicjalizacja list wyboru projektów od razu przy starcie aplikacji
+  renderTable('table-body');
+  renderCalendar();
+  updateStats();
+  if(currentPage === 'settings') renderActivity();
+  
+  setTimeout(() => showToast('Dane zostały wczytane z dysku', '✅'), 500);
+}
+
+// Zmodyfikowany saveData() z użyciem FileSystemAPI
+async function saveData() {
+  if (!mainFileHandle) return;
+  try {
+    if (await verifyPermission(mainFileHandle, true)) {
+      const writable = await mainFileHandle.createWritable();
+      const backup = {
+        zlecenia,
+        userProfile,
+        customProjects,
+        activityLog,
+        appSettings,
+        exportDate: new Date().toISOString(),
+        version: '1.2'
+      };
+      await writable.write(JSON.stringify(backup, null, 2));
+      await writable.close();
+    }
+  } catch (err) {
+    console.error("Błąd zapisu do pliku:", err);
+    showToast('Błąd zapisu danych!', '❌');
+  }
+}
+
+function logActivity(text, color) {
+  const time = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  activityLog.unshift({ text, time: `dzisiaj ${time}`, color });
+  if (activityLog.length > 8) activityLog.pop();
+  renderActivity();
+  saveData();
+}
+
+let activeRow = null;
+let currentTab = 'todo';
+let currentPage = 'dashboard';
+let filterOpen = false;
+let calendarDate = new Date();
+let calendarSelectedDate = null;
+
+// ──────────────────────────────────────────────
+//  CALENDAR
+// ──────────────────────────────────────────────
+function renderCalendar() {
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+  
+  const monthNames = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+  document.getElementById('calendar-month-year').textContent = `${monthNames[month]} ${year}`;
+  
+  const weekdays = ['Pon', 'Wto', 'Śro', 'Czw', 'Pią', 'Sob', 'Nie'];
+  const grid = document.getElementById('calendar-grid');
+  grid.innerHTML = '';
+  
+  weekdays.forEach(day => {
+    const dayEl = document.createElement('div');
+    dayEl.className = 'calendar-weekday';
+    dayEl.textContent = day;
+    grid.appendChild(dayEl);
+  });
+  
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const prevLastDay = new Date(year, month, 0);
+  
+  for (let i = firstDay.getDay() - 1; i > 0; i--) {
+    const dayEl = document.createElement('div');
+    dayEl.className = 'calendar-day other-month';
+    dayEl.textContent = prevLastDay.getDate() - i + 1;
+    grid.appendChild(dayEl);
+  }
+  
+  const today = new Date();
+  for (let day = 1; day <= lastDay.getDate(); day++) {
+    const dayEl = document.createElement('div');
+    dayEl.className = 'calendar-day';
+    dayEl.textContent = day;
+    
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const dateFormatted = `${String(day).padStart(2, '0')}.${String(month + 1).padStart(2, '0')}.${year}`;
+    
+    const hasZlecenia = zlecenia.some(z => z.start === dateFormatted || z.stop === dateFormatted);
+    if (hasZlecenia) dayEl.classList.add('has-tasks');
+    
+    if (today.toDateString() === new Date(year, month, day).toDateString()) {
+      dayEl.classList.add('today');
+    }
+    
+    if (calendarSelectedDate && calendarSelectedDate.toDateString() === new Date(year, month, day).toDateString()) {
+      dayEl.classList.add('selected');
+    }
+    
+    dayEl.onclick = () => selectCalendarDate(new Date(year, month, day));
+    grid.appendChild(dayEl);
+  }
+  
+  const nextMonthDays = 42 - (firstDay.getDay() - 1 + lastDay.getDate());
+  for (let day = 1; day <= nextMonthDays; day++) {
+    const dayEl = document.createElement('div');
+    dayEl.className = 'calendar-day other-month';
+    dayEl.textContent = day;
+    grid.appendChild(dayEl);
+  }
+  
+  if (!calendarSelectedDate) {
+    calendarSelectedDate = today;
+    renderCalendarEvents(today);
+  } else {
+    renderCalendarEvents(calendarSelectedDate);
+  }
+}
+
+function selectCalendarDate(date) {
+  calendarSelectedDate = date;
+  renderCalendar();
+  renderCalendarEvents(date);
+}
+
+function renderCalendarEvents(date) {
+  const dateFormatted = `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`;
+  const eventsList = document.getElementById('calendar-events-list');
+  
+  const events = zlecenia.filter(z => z.start === dateFormatted || z.stop === dateFormatted);
+  
+  if (events.length === 0) {
+    eventsList.innerHTML = '<div style=\"color:var(--text-light);font-size:13px;\">Brak zleceń na ten dzień</div>';
+    return;
+  }
+  
+  eventsList.innerHTML = events.map(z => `
+    <div class=\"calendar-event-item\" onclick=\"openTodo(${z.id}); navigate('dashboard')\">
+      <div class=\"calendar-event-date\">${z.id}: ${z.projekt}</div>
+      <div class=\"calendar-event-title\">${z.opis || '—'}</div>
+      <div class=\"calendar-event-status\" style=\"background:${getStatusColor(z.status)['bg']};color:${getStatusColor(z.status)['color']}\">${z.status}</div>
+    </div>
+  `).join('');
+}
+
+function previousMonth() {
+  calendarDate.setMonth(calendarDate.getMonth() - 1);
+  renderCalendar();
+}
+
+function nextMonth() {
+  calendarDate.setMonth(calendarDate.getMonth() + 1);
+  renderCalendar();
+}
+
+function getStatusColor(status) {
+  const colors = {
+    todo: { bg: 'rgba(148,163,184,0.1)', color: 'var(--text-muted)' },
+    inprogress: { bg: 'var(--accent-glow)', color: 'var(--accent)' },
+    waiting: { bg: 'rgba(245,158,11,0.1)', color: 'var(--yellow)' },
+    completed: { bg: 'var(--green-bg)', color: 'var(--green)' }
+  };
+  return colors[status] || colors.todo;
+}
+
+// ──────────────────────────────────────────────
+//  NAVIGATION
+// ──────────────────────────────────────────────
+function navigate(page) {
+  currentPage = page;
+  
+  document.querySelectorAll('.nav-item[data-page]').forEach(el => el.classList.remove('active'));
+  const nav = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (nav) nav.classList.add('active');
+  
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+
+  const titles = { dashboard:'Dashboard', zlecenia:'Zlecenia', calendar:'Kalendarz', settings:'Ustawienia' };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+  
+  if (!appSettings.clock) {
+    const badgeMap = { dashboard:'LIVE', zlecenia:'ZLECENIA', calendar:'CAL', settings:'CFG' };
+    document.getElementById('topbar-badge').textContent = badgeMap[page] || 'LIVE';
+  }
+  
+  if (page === 'calendar') renderCalendar();
+
+  if (page === 'zlecenia') renderTable('table-body2');
+  if (page === 'settings') loadSettingsPage();
+}
+
+// ──────────────────────────────────────────────
+//  TABLE RENDERING & STATS
+// ──────────────────────────────────────────────
+function projBadge(p) {
+  const cls = PROJECTS[p] || 'p-default';
+  if (!p) return `<span class="dash">—</span>`;
+  return `<span class="projekt-badge ${cls}">${p}</span>`;
+}
+
+function statusBadge(s) {
+  const map = {
+    todo: ['s-todo','Do zrobienia','dot-gray'],
+    inprogress: ['s-inprogress','W trakcie','dot-blue'],
+    waiting: ['s-waiting','Czeka na info','dot-yellow'],
+    completed: ['s-completed','Zakończone','dot-green'],
+  };
+  const [cls, label, dot] = map[s] || map.todo;
+  return `<span class="status-badge ${cls}"><span class="dot ${dot}"></span>${label}</span>`;
+}
+
+function deadlineBadge(termin) {
+  if (!termin) return '<span class="deadline-none">—</span>';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const parts = termin.split('.');
+  const d = parts.length === 3 ? new Date(`${parts[2]}-${parts[1]}-${parts[0]}`) : null;
+  if (!d || isNaN(d)) return '<span class="deadline-none">—</span>';
+  const diff = Math.round((d - today) / 86400000);
+  if (diff < 0)  return `<span class="deadline-badge deadline-overdue">🔴 ${termin}</span>`;
+  if (diff === 0) return `<span class="deadline-badge deadline-soon">🔥 Dziś!</span>`;
+  if (diff <= 3)  return `<span class="deadline-badge deadline-soon">⚠️ ${termin}</span>`;
+  if (diff <= 7)  return `<span class="deadline-badge deadline-near">⏰ ${termin}</span>`;
+  return `<span class="deadline-badge deadline-ok">✓ ${termin}</span>`;
+}
+
+function updateTerminStyle(input) {
+  if (!input.value) {
+    input.style.borderColor = 'var(--orange)';
+    input.style.background = 'var(--orange-bg)';
+  } else {
+    input.style.borderColor = 'var(--border)';
+    input.style.background = 'var(--surface)';
+  }
+}
+
+function renderTable(bodyId) {
+  const filter = bodyId === 'table-body' ? getFilter() : null;
+  const search = bodyId === 'table-body'
+    ? document.getElementById('search-input').value.toLowerCase()
+    : document.getElementById('search-input2').value.toLowerCase();
+
+  let rows = zlecenia.filter(z => {
+    if (filter) {
+      if (!filter.activeStatuses.includes(z.status)) return false;
+      if (filter.hasOrderFilter && !z.zamowienie) return false;
+      if (filter.projectFilter && !filter.projectFilter.includes(z.projekt || 'Inne')) return false;
+    }
+    if (search) {
+      const hay = [z.id, z.projekt, z.opis, z.zleceniodawca, z.zamowienie].join(' ').toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  const tbody = document.getElementById(bodyId);
+  tbody.innerHTML = rows.map(z => {
+    const active = activeRow === z.id ? 'active-row' : '';
+    const emptyRow = !z.projekt && !z.opis;
+    if (emptyRow) {
+      return `<tr class="${active}" onclick="openTodo(${z.id})">
+        <td class="num">${z.id}.</td>
+        <td colspan="10" style="background:#f8fafc;color:var(--text-light);font-style:italic;font-size:12px;">— puste zlecenie —</td>
+      </tr>`;
+    }
+    return `<tr class="${active}" onclick="openTodo(${z.id})">
+      <td class="num">${z.id}.</td>
+      <td>${projBadge(z.projekt)}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-muted)">${z.start||'—'}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-muted)">${z.stop||'—'}</td>
+      <td>${deadlineBadge(z.termin)}</td>
+      <td>${z.zleceniodawca||'<span class="dash">—</span>'}</td>
+      <td class="opis-cell" title="${z.opis}">${z.opis||'—'}</td>
+      <td onclick="event.stopPropagation(); toggleStatusMenu(${z.id}, event)" style="cursor:pointer;">${statusBadge(z.status)}</td>
+      <td>${z.zamowienie?`<span style="background:var(--green-bg);color:var(--green);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;display:inline-block;" title="Zlecenie ma zamówienie">✓ Zamówienie</span>`:'<span class="dash">—</span>'}</td>
+      <td>${z.link?`<a class="link-val" href="${z.link}" target="_blank">🔗</a>`:'<span class="dash">—</span>'}</td>
+      <td onclick="event.stopPropagation()">${ssThumbnails(z)}</td>
+    </tr>`;
+  }).join('');
+
+  updateStats();
+}
+
+function getFilter() {
+  const activeStatuses = [];
+  if (document.getElementById('f-todo')?.checked) activeStatuses.push('todo');
+  if (document.getElementById('f-inprogress')?.checked) activeStatuses.push('inprogress');
+  if (document.getElementById('f-waiting')?.checked) activeStatuses.push('waiting');
+  if (document.getElementById('f-completed')?.checked) activeStatuses.push('completed');
+  const hasOrderFilter = document.getElementById('f-has-order')?.checked || false;
+
+  // Zbierz zaznaczone projekty (jeśli żaden nie zaznaczony = pokaż wszystkie)
+  const allProjectKeys = [...customProjects.map(p => p.key), 'Inne'];
+  const checkedProjects = allProjectKeys.filter(key => {
+    const cb = document.getElementById(`f-proj-${key}`);
+    return cb ? cb.checked : true;
+  });
+  const projectFilter = checkedProjects.length === allProjectKeys.length ? null : checkedProjects;
+
+  return { activeStatuses, hasOrderFilter, projectFilter };
+}
+
+function renderFilterProjects() {
+  const container = document.getElementById('f-projects-list');
+  if (!container) return;
+  const allKeys = [...customProjects.map(p => p.key), 'Inne'];
+  container.innerHTML = allKeys.map(key => {
+    const proj = customProjects.find(p => p.key === key);
+    const color = proj ? proj.color : '#64748b';
+    const dot = `<span style="width:8px;height:8px;border-radius:50%;background:${color};display:inline-block;flex-shrink:0;"></span>`;
+    return `<label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text);">
+      <input type="checkbox" id="f-proj-${key}" onchange="filterTable()" checked>
+      ${dot} ${key}
+    </label>`;
+  }).join('');
+}
+
+function filterTable() { renderTable('table-body'); }
+function filterTable2() { renderTable('table-body2'); }
+
+function toggleFilter(e) {
+  e.stopPropagation();
+  filterOpen = !filterOpen;
+  const dd = document.getElementById('filter-dropdown');
+  dd.style.display = filterOpen ? 'flex' : 'none';
+  if (filterOpen) renderFilterProjects();
+}
+
+document.addEventListener('click', e => {
+  if (filterOpen && !e.target.closest('#filter-dropdown') && !e.target.closest('.btn-ghost')) {
+    filterOpen = false;
+    document.getElementById('filter-dropdown').style.display = 'none';
+  }
+});
+
+function toggleStatusMenu(zlecenieId, event) {
+  const z = zlecenia.find(x => x.id === zlecenieId);
+  if (!z) return;
+  
+  const statusOptions = [
+    { value: 'todo', label: 'Do zrobienia', color: 'var(--text-muted)' },
+    { value: 'inprogress', label: 'W trakcie', color: 'var(--accent)' },
+    { value: 'waiting', label: 'Czeka na info', color: 'var(--yellow)' },
+    { value: 'completed', label: 'Zakończone', color: 'var(--green)' }
+  ];
+  
+  const menu = document.createElement('div');
+  menu.style.cssText = 'position:fixed;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);z-index:999;min-width:180px;padding:6px;';
+  menu.style.top = (event.pageY + 5) + 'px';
+  menu.style.left = (event.pageX - 100) + 'px';
+  
+  statusOptions.forEach(opt => {
+    const item = document.createElement('div');
+    item.style.cssText = 'padding:8px 12px;cursor:pointer;border-radius:4px;font-size:13px;color:var(--text);transition:var(--transition);border:2px solid transparent;';
+    item.textContent = opt.label;
+    if (z.status === opt.value) {
+      item.style.borderColor = 'var(--accent)';
+      item.style.fontWeight = '600';
+      item.style.color = 'var(--text)';
+    }
+    item.onmouseover = () => item.style.background = 'var(--bg)';
+    item.onmouseout = () => {
+      if (z.status !== opt.value) {
+        item.style.background = 'transparent';
+      } else {
+        item.style.background = 'transparent';
+      }
+    };
+    item.onclick = () => {
+      z.status = opt.value;
+      if (opt.value === 'completed') {
+        const today = new Date().toISOString().split('T')[0];
+        const [year, month, day] = today.split('-');
+        z.stop = `${day}.${month}.${year}`;
+      }
+      saveData();
+      const isOnDashboard = currentPage === 'dashboard';
+      renderTable(isOnDashboard ? 'table-body' : 'table-body2');
+      document.body.removeChild(menu);
+    };
+    menu.appendChild(item);
+  });
+  
+  document.body.appendChild(menu);
+  
+  const closeMenu = (e) => {
+    if (!menu.contains(e.target) && e.target !== event.target) {
+      if (menu.parentNode) {
+        document.body.removeChild(menu);
+      }
+      document.removeEventListener('click', closeMenu);
+    }
+  };
+  setTimeout(() => document.addEventListener('click', closeMenu), 50);
+}
+
+function updateStats() {
+  const total = zlecenia.length;
+  const todoCount = zlecenia.filter(z=>z.status==='todo').length;
+  const waitCount = zlecenia.filter(z=>z.status==='waiting').length;
+  const progCount = zlecenia.filter(z=>z.status==='inprogress').length;
+  
+  document.getElementById('stat-todo').textContent = todoCount;
+  document.getElementById('stat-waiting').textContent = waitCount;
+  document.getElementById('stat-inprogress').textContent = progCount;
+  document.getElementById('stat-orders').textContent = total;
+
+  document.getElementById('stat-bar-todo').style.width = total ? `${(todoCount/total)*100}%` : '0%';
+  document.getElementById('stat-bar-waiting').style.width = total ? `${(waitCount/total)*100}%` : '0%';
+  document.getElementById('stat-bar-inprogress').style.width = total ? `${(progCount/total)*100}%` : '0%';
+  document.getElementById('stat-bar-orders').style.width = '100%';
+}
+
+// ──────────────────────────────────────────────
+//  TODO PANEL
+// ──────────────────────────────────────────────
+function openTodo(id) {
+  const z = zlecenia.find(x=>x.id===id);
+  if (!z) return;
+  activeRow = id;
+  renderTable('table-body');
+  if (currentPage === 'zlecenia') renderTable('table-body2');
+
+  document.getElementById('todo-zl-num').textContent = `Zlecenie #${z.id}`;
+  document.getElementById('todo-zl-title').textContent = z.opis || '— brak opisu —';
+  
+  document.getElementById('edit-zlecenie-btn').onclick = () => openModal(id);
+
+  const meta = document.getElementById('todo-meta');
+  meta.innerHTML = '';
+  if (z.projekt) meta.innerHTML += `<span class="meta-chip">${projBadge(z.projekt)} ${z.projekt}</span>`;
+  if (z.start) meta.innerHTML += `<span class="meta-chip">📅 ${z.start}</span>`;
+  if (z.termin) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const parts = z.termin.split('.');
+    const d = parts.length === 3 ? new Date(`${parts[2]}-${parts[1]}-${parts[0]}`) : null;
+    const diff = d ? Math.round((d - today) / 86400000) : null;
+    const icon = diff === null ? '⏰' : diff < 0 ? '🔴' : diff <= 3 ? '🔥' : diff <= 7 ? '⚠️' : '⏰';
+    const color = diff === null ? '' : diff < 0 ? 'color:var(--red)' : diff <= 3 ? 'color:var(--orange)' : diff <= 7 ? 'color:var(--yellow)' : 'color:var(--green)';
+    meta.innerHTML += `<span class="meta-chip" style="${color};font-weight:700;">${icon} Termin: ${z.termin}</span>`;
+  }
+  if (z.zleceniodawca) meta.innerHTML += `<span class="meta-chip">👤 ${z.zleceniodawca}</span>`;
+  meta.innerHTML += statusBadge(z.status);
+
+  currentTab = 'todo';
+  switchTab('todo');
+
+  document.getElementById('todo-overlay').classList.add('open');
+  document.getElementById('todo-panel').classList.add('open');
+}
+
+function closeTodo(e) {
+  if (e.target === document.getElementById('todo-overlay')) closeTodoPanel();
+}
+
+function closeTodoPanel() {
+  document.getElementById('todo-overlay').classList.remove('open');
+  document.getElementById('todo-panel').classList.remove('open');
+  activeRow = null;
+  renderTable('table-body');
+  if (currentPage === 'zlecenia') renderTable('table-body2');
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['todo','inprogress','waiting','completed'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('active', t===tab);
+  });
+  renderTodoBody();
+}
+
+let collapsedSubTodos = new Set(); // przechowuje id zadań ze zwiniętymi podzadaniami
+
+function toggleSubTodoList(todoId) {
+  if (collapsedSubTodos.has(todoId)) {
+    collapsedSubTodos.delete(todoId);
+  } else {
+    collapsedSubTodos.add(todoId);
+  }
+  // toggle bez pełnego re-renderu
+  const list = document.getElementById(`sub-todo-list-${todoId}`);
+  const addRow = document.getElementById(`add-sub-todo-row-${todoId}`);
+  const btn = document.getElementById(`sub-toggle-btn-${todoId}`);
+  if (!list || !btn) return;
+  const isCollapsed = collapsedSubTodos.has(todoId);
+  list.classList.toggle('collapsed', isCollapsed);
+  if (addRow) addRow.classList.toggle('hidden', isCollapsed);
+  btn.classList.toggle('collapsed', isCollapsed);
+  const label = btn.querySelector('.toggle-label');
+  if (label) label.textContent = isCollapsed ? 'Pokaż podzadania' : 'Ukryj podzadania';
+}
+
+function renderTodoBody() {
+  const z = zlecenia.find(x=>x.id===activeRow);
+  if (!z) return;
+
+  const counts = {todo:0,inprogress:0,waiting:0,completed:0};
+  z.todos.forEach(t => { if(counts[t.status]!==undefined) counts[t.status]++; });
+  Object.keys(counts).forEach(k => { document.getElementById(`count-${k}`).textContent = counts[k]; });
+
+  const items = z.todos.filter(t => t.status === currentTab);
+
+  const body = document.getElementById('todo-body');
+  body.innerHTML = `
+    <div class="add-todo-row">
+      <input class="add-todo-input" type="text" placeholder="Dodaj nowe zadanie…" id="new-todo-input" onkeydown="handleNewTodo(event)">
+      <button class="add-todo-btn" onclick="addTodoItem()">+ Dodaj</button>
+    </div>
+  `;
+
+  if (items.length === 0) {
+    body.innerHTML += `<div style="text-align:center;color:var(--text-light);font-size:13px;padding:24px 0;">Brak zadań w tej kategorii</div>`;
+  }
+
+  items.forEach(todo => {
+    const subTodos = todo.subTodos || [];
+    const isCollapsed = collapsedSubTodos.has(todo.id);
+    const doneCount = subTodos.filter(s => s.done).length;
+    const subLabel = isCollapsed ? 'Pokaż podzadania' : 'Ukryj podzadania';
+    const subCountLabel = subTodos.length > 0
+      ? `${doneCount}/${subTodos.length}`
+      : '0';
+
+    const subTodosHTML = subTodos.map(st => `
+      <div class="sub-todo-item ${st.done ? 'done' : ''}">
+        <div class="todo-check ${st.done ? 'checked' : ''}" style="width:14px;height:14px;min-width:14px;" onclick="toggleSubTodo(${todo.id}, ${st.id})"></div>
+        <div class="sub-todo-text" ondblclick="startEditSubTodo(${todo.id}, ${st.id})" title="Kliknij dwukrotnie aby edytować">${st.text}</div>
+        <button class="edit-sub-todo-btn" onclick="startEditSubTodo(${todo.id}, ${st.id})" title="Edytuj podzadanie">✏️</button>
+        <button class="delete-todo-btn" style="font-size:12px;opacity:1;" onclick="deleteSubTodo(${todo.id}, ${st.id})" title="Usuń podzadanie">✕</button>
+      </div>
+    `).join('');
+
+    const div = document.createElement('div');
+    div.className = `todo-item${todo.done?' done':''}`;
+    div.innerHTML = `
+      <div class="todo-check ${todo.done?'checked':''}" onclick="toggleTodo(${todo.id})"></div>
+      <div class="todo-item-content">
+        <div class="todo-item-text editable" ondblclick="startEditTodo(${todo.id})" title="Kliknij dwukrotnie aby edytować">${todo.text}</div>
+
+        ${subTodos.length > 0 || true ? `
+        <button class="sub-todo-toggle ${isCollapsed ? 'collapsed' : ''}" id="sub-toggle-btn-${todo.id}" onclick="toggleSubTodoList(${todo.id})">
+          <span class="chevron">▼</span>
+          <span class="toggle-label">${subLabel}</span>
+          <span style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 6px;font-size:10.5px;font-family:'JetBrains Mono',monospace;margin-left:2px;">${subCountLabel}</span>
+        </button>` : ''}
+
+        <div class="sub-todo-list${isCollapsed ? ' collapsed' : ''}" id="sub-todo-list-${todo.id}">
+          ${subTodosHTML}
+        </div>
+        <div class="add-sub-todo-row${isCollapsed ? ' hidden' : ''}" id="add-sub-todo-row-${todo.id}">
+          <input class="add-sub-todo-input" type="text" placeholder="Dodaj podzadanie..." id="new-subtodo-${todo.id}" onkeydown="handleNewSubTodo(event, ${todo.id})">
+          <button class="btn-sub-todo" onclick="addSubTodoItem(${todo.id})">+ Dodaj</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+          <select class="todo-status-select s-${todo.status}" onchange="changeTodoStatus(${todo.id},this.value)">
+            <option value="todo" ${todo.status==='todo'?'selected':''}>Do zrobienia</option>
+            <option value="inprogress" ${todo.status==='inprogress'?'selected':''}>W trakcie</option>
+            <option value="waiting" ${todo.status==='waiting'?'selected':''}>Czeka na info</option>
+            <option value="completed" ${todo.status==='completed'?'selected':''}>Zakończone</option>
+          </select>
+          <input type="text" placeholder="Osoba odpowiedzialna" value="${todo.assignee||''}" onchange="assignTodo(${todo.id},this.value)" style="flex:1;min-width:120px;border:1px solid var(--border);border-radius:4px;padding:4px 8px;font-size:12px;background:var(--surface);color:var(--text);outline:none;transition:var(--transition);" onblur="assignTodo(${todo.id},this.value)" />
+        </div>
+      </div>
+      <button class="edit-todo-btn" onclick="startEditTodo(${todo.id})" title="Edytuj zadanie">✏️</button>
+      <button class="delete-todo-btn" onclick="deleteTodo(${todo.id})" title="Usuń główne zadanie">✕</button>
+    `;
+    body.appendChild(div);
+  });
+}
+
+function toggleTodo(todoId) {
+  const z = zlecenia.find(x=>x.id===activeRow);
+  if (!z) return;
+  const t = z.todos.find(x=>x.id===todoId);
+  if (!t) return;
+  t.done = !t.done; 
+  renderTodoBody();
+  saveData();
+}
+
+function changeTodoStatus(todoId, newStatus) {
+  const z = zlecenia.find(x=>x.id===activeRow);
+  if (!z) return;
+  const t = z.todos.find(x=>x.id===todoId);
+  if (!t) return;
+  t.status = newStatus;
+  saveData();
+  setTimeout(() => { switchTab(currentTab); }, 100);
+}
+
+function deleteTodo(todoId) {
+  const z = zlecenia.find(x=>x.id===activeRow);
+  if (!z) return;
+  z.todos = z.todos.filter(x=>x.id!==todoId);
+  renderTodoBody();
+  saveData();
+}
+
+function handleNewTodo(e) {
+  if (e.key === 'Enter') addTodoItem();
+}
+
+function addTodoItem() {
+  const input = document.getElementById('new-todo-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const z = zlecenia.find(x=>x.id===activeRow);
+  if (!z) return;
+  const newId = z.todos.length ? Math.max(...z.todos.map(t=>t.id))+1 : 1;
+  z.todos.push({ id:newId, text, status: currentTab, done: false, assignee: '', subTodos: [] });
+  input.value = '';
+  renderTodoBody();
+  saveData();
+}
+
+function startEditTodo(todoId) {
+  const z = zlecenia.find(x=>x.id===activeRow);
+  if (!z) return;
+  const todo = z.todos.find(t=>t.id===todoId);
+  if (!todo) return;
+
+  const textEl = document.querySelector(`.todo-item-text[ondblclick="startEditTodo(${todoId})"]`);
+  if (!textEl || textEl.querySelector('input')) return;
+
+  const original = todo.text;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'todo-edit-input';
+  input.value = original;
+
+  textEl.innerHTML = '';
+  textEl.appendChild(input);
+  input.focus();
+  input.select();
+
+  const save = () => {
+    const val = input.value.trim();
+    if (val && val !== original) {
+      todo.text = val;
+      saveData();
+      showToast('Zadanie zaktualizowane', '✏️');
+    }
+    renderTodoBody();
+  };
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); save(); }
+    if (e.key === 'Escape') { renderTodoBody(); }
+  });
+  input.addEventListener('blur', save);
+}
+
+function startEditSubTodo(todoId, subTodoId) {
+  const z = zlecenia.find(x=>x.id===activeRow);
+  if (!z) return;
+  const todo = z.todos.find(t=>t.id===todoId);
+  if (!todo) return;
+  const st = todo.subTodos.find(s=>s.id===subTodoId);
+  if (!st) return;
+
+  const textEl = document.querySelector(`.sub-todo-text[ondblclick="startEditSubTodo(${todoId}, ${subTodoId})"]`);
+  if (!textEl || textEl.querySelector('input')) return;
+
+  const original = st.text;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'sub-edit-input';
+  input.value = original;
+
+  textEl.innerHTML = '';
+  textEl.appendChild(input);
+  input.focus();
+  input.select();
+
+  const save = () => {
+    const val = input.value.trim();
+    if (val && val !== original) {
+      st.text = val;
+      saveData();
+      showToast('Podzadanie zaktualizowane', '✏️');
+    }
+    renderTodoBody();
+  };
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); save(); }
+    if (e.key === 'Escape') { renderTodoBody(); }
+  });
+  input.addEventListener('blur', save);
+}
+
+function assignTodo(todoId, assignee) {
+  const z = zlecenia.find(x=>x.id===activeRow);
+  if (!z) return;
+  const todo = z.todos.find(t=>t.id===todoId);
+  if (!todo) return;
+  todo.assignee = assignee.trim();
+  saveData();
+}
+
+// --- FUNKCJE DLA SUB-TODOS ---
+
+function toggleSubTodo(todoId, subTodoId) {
+  const z = zlecenia.find(x => x.id === activeRow);
+  if (!z) return;
+  const t = z.todos.find(x => x.id === todoId);
+  if (!t) return;
+  const st = t.subTodos.find(x => x.id === subTodoId);
+  if (!st) return;
+  
+  st.done = !st.done;
+  renderTodoBody();
+  saveData();
+}
+
+function deleteSubTodo(todoId, subTodoId) {
+  const z = zlecenia.find(x => x.id === activeRow);
+  if (!z) return;
+  const t = z.todos.find(x => x.id === todoId);
+  if (!t) return;
+  
+  t.subTodos = t.subTodos.filter(x => x.id !== subTodoId);
+  renderTodoBody();
+  saveData();
+}
+
+function handleNewSubTodo(e, todoId) {
+  if (e.key === 'Enter') addSubTodoItem(todoId);
+}
+
+function addSubTodoItem(todoId) {
+  const input = document.getElementById('new-subtodo-' + todoId);
+  const text = input.value.trim();
+  if (!text) return;
+  
+  const z = zlecenia.find(x => x.id === activeRow);
+  if (!z) return;
+  const t = z.todos.find(x => x.id === todoId);
+  if (!t) return;
+
+  if (!t.subTodos) t.subTodos = []; // Upewnij się, że tablica istnieje
+  
+  const newId = t.subTodos.length ? Math.max(...t.subTodos.map(st => st.id)) + 1 : 1;
+  t.subTodos.push({ id: newId, text: text, done: false });
+
+  input.value = '';
+  renderTodoBody();
+  saveData();
+}
+
+// ──────────────────────────────────────────────
+//  MODAL (DODAWANIE I EDYCJA ZLECENIA)
+// ──────────────────────────────────────────────
+function openModal(id = null) {
+  editingZlecenieId = id;
+  const titleEl = document.getElementById('m-modal-title');
+  
+  if (id !== null) {
+    titleEl.textContent = '✏️ Edytuj zlecenie';
+    const z = zlecenia.find(x => x.id === id);
+    if (z) {
+      document.getElementById('m-projekt').value = z.projekt || 'Inne';
+      document.getElementById('m-zleceniodawca').value = z.zleceniodawca || '';
+      
+      const parseDate = d => {
+        if(!d) return '';
+        const parts = d.split('.');
+        if(parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        return '';
+      };
+      document.getElementById('m-start').value = parseDate(z.start);
+      document.getElementById('m-stop').value = parseDate(z.stop);
+      document.getElementById('m-termin').value = parseDate(z.termin);
+      updateTerminStyle(document.getElementById('m-termin'));
+      document.getElementById('m-opis').value = z.opis || '';
+      document.getElementById('m-zamowienie').checked = z.zamowienie ? true : false;
+      document.getElementById('m-link').value = z.link || '';
+      document.getElementById('m-status').value = z.status || 'todo';
+      modalScreenshots = (z.screenshots || []).map(s => ({ data: s.data }));
+    }
+  } else {
+    titleEl.textContent = '➕ Nowe zlecenie';
+    document.getElementById('m-projekt').value = customProjects.length > 0 ? customProjects[0].key : 'Inne';
+    document.getElementById('m-zleceniodawca').value = '';
+    document.getElementById('m-start').value = new Date().toISOString().split('T')[0];
+    document.getElementById('m-stop').value = '';
+    document.getElementById('m-termin').value = '';
+    updateTerminStyle(document.getElementById('m-termin'));
+    document.getElementById('m-opis').value = '';
+    document.getElementById('m-zamowienie').checked = false;
+    document.getElementById('m-link').value = '';
+    document.getElementById('m-status').value = 'todo';
+    modalScreenshots = [];
+  }
+  
+  renderModalSsPreviews();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function handleModalClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+// ──────────────────────────────────────────────
+//  LINKS & STATUS
+// ──────────────────────────────────────────────
+
+function updateStatusUI() {
+  const status = document.getElementById('m-status').value;
+  if (status === 'completed') {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('m-stop').value = today;
+  }
+}
+
+function saveZlecenie() {
+  const projekt = document.getElementById('m-projekt').value;
+  const zleceniodawca = document.getElementById('m-zleceniodawca').value;
+  const startVal = document.getElementById('m-start').value;
+  const stopVal = document.getElementById('m-stop').value;
+  const terminVal = document.getElementById('m-termin').value;
+  const opis = document.getElementById('m-opis').value;
+  const link = document.getElementById('m-link').value;
+  const zamowienie = document.getElementById('m-zamowienie').checked ? 'TAK' : null;
+  const status = document.getElementById('m-status').value;
+
+  const formatDate = d => {
+    if (!d) return '';
+    const [y,m,dd] = d.split('-');
+    return `${dd}.${m}.${y}`;
+  };
+
+  if (editingZlecenieId !== null) {
+    const z = zlecenia.find(x => x.id === editingZlecenieId);
+    if (z) {
+      z.projekt = projekt;
+      z.zleceniodawca = zleceniodawca;
+      z.start = formatDate(startVal);
+      z.stop = formatDate(stopVal);
+      z.termin = formatDate(terminVal);
+      z.opis = opis;
+      z.zamowienie = zamowienie;
+      z.link = link;
+      z.status = status;
+      z.screenshots = modalScreenshots.map(s => ({ data: s.data }));
+      logActivity(`Zaktualizowano zlecenie #${z.id} (${projekt})`, 'var(--accent)');
+      showToast('Zlecenie zaktualizowane!', '✅');
+    }
+  } else {
+    const maxId = zlecenia.length ? Math.max(...zlecenia.map(z=>z.id)) : 0;
+    const newZ = {
+      id: maxId + 1,
+      projekt, zleceniodawca,
+      start: formatDate(startVal),
+      stop: formatDate(stopVal),
+      termin: formatDate(terminVal),
+      opis, status, zamowienie, link, todos:[], screenshots: modalScreenshots.map(s => ({ data: s.data }))
+    };
+    zlecenia.unshift(newZ);
+    logActivity(`Dodano nowe zlecenie #${newZ.id} (${projekt})`, 'var(--accent)');
+    showToast('Zlecenie zapisane pomyślnie!', '✅');
+  }
+
+  saveData();
+  renderTable('table-body');
+  if (currentPage === 'zlecenia') renderTable('table-body2');
+  
+  if (editingZlecenieId !== null && activeRow === editingZlecenieId) {
+    openTodo(editingZlecenieId); 
+  }
+  
+  closeModal();
+}
+
+// ──────────────────────────────────────────────
+//  SETTINGS & PROFILE
+// ──────────────────────────────────────────────
+const ACCENT_COLORS = [
+  { hex:'#3b82f6', name:'Niebieski' }, { hex:'#6366f1', name:'Indygo' }, { hex:'#8b5cf6', name:'Fioletowy' },
+  { hex:'#ec4899', name:'Różowy' }, { hex:'#ef4444', name:'Czerwony' }, { hex:'#f97316', name:'Pomarańczowy' },
+  { hex:'#f59e0b', name:'Żółty' }, { hex:'#22c55e', name:'Zielony' }, { hex:'#14b8a6', name:'Turkusowy' },
+  { hex:'#64748b', name:'Szary' },
+];
+
+const AVATAR_EMOJIS = ['😊','💼','🔧','⚙️','🏭','👷','🛠️','📦','🚀','🎯','💡','🦊'];
+
+let clockInterval = null;
+
+function showToast(msg, icon = '✅') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function loadSettingsPage() {
+  document.getElementById('s-name').value = userProfile.name;
+  document.getElementById('s-initials').value = userProfile.initials;
+  document.getElementById('s-role').value = userProfile.role;
+  document.getElementById('s-org').value = userProfile.org;
+  document.getElementById('s-email').value = userProfile.email;
+
+  renderBigAvatar();
+
+  const grid = document.getElementById('avatar-emoji-grid');
+  grid.innerHTML = AVATAR_EMOJIS.map(e =>
+    `<button class="avatar-emoji-btn ${userProfile.avatarEmoji===e?'selected':''}" onclick="selectEmoji('${e}')">${e}</button>`
+  ).join('');
+
+  const ag = document.getElementById('accent-grid');
+  ag.innerHTML = ACCENT_COLORS.map(c =>
+    `<div class="accent-dot ${appSettings.accent===c.hex?'selected':''}" style="background:${c.hex}" onclick="setAccentColor('${c.hex}','${c.name}')" title="${c.name}"></div>`
+  ).join('');
+
+  renderActivity();
+  renderProjectList();
+  
+  document.getElementById('toggle-dark').checked = appSettings.dark;
+  document.getElementById('toggle-anim').checked = appSettings.anim;
+  document.getElementById('toggle-clock').checked = appSettings.clock;
+  document.getElementById('toggle-lp').checked = appSettings.lp;
+  
+  document.querySelectorAll('.density-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById(`density-${appSettings.density}`).classList.add('selected');
+}
+
+function renderBigAvatar() {
+  const p = document.getElementById('avatar-preview-big');
+  const span = document.getElementById('avatar-initials-big');
+  const oldImg = p.querySelector('img');
+  if (oldImg) oldImg.remove();
+
+  if (userProfile.avatarImg) {
+    span.style.display = 'none';
+    const img = document.createElement('img');
+    img.src = userProfile.avatarImg;
+    p.appendChild(img);
+  } else if (userProfile.avatarEmoji) {
+    span.style.display = 'block';
+    span.style.fontSize = '32px';
+    span.textContent = userProfile.avatarEmoji;
+  } else {
+    span.style.display = 'block';
+    span.style.fontSize = '26px';
+    span.textContent = userProfile.initials;
+  }
+}
+
+function renderActivity() {
+  const list = document.getElementById('activity-list');
+  if(!list) return;
+  list.innerHTML = activityLog.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot-wrap"><div class="activity-dot" style="background:${a.color}"></div></div>
+      <div class="activity-content">
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-time">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchSettingsTab(tab) {
+  document.querySelectorAll('.settings-nav-item').forEach(el => el.classList.toggle('active', el.dataset.stab === tab));
+  document.querySelectorAll('.settings-section').forEach(el => el.classList.toggle('active', el.id === `stab-${tab}`));
+}
+
+function saveProfile() {
+  const name = document.getElementById('s-name').value.trim() || userProfile.name;
+  const initials = document.getElementById('s-initials').value.trim().toUpperCase() || userProfile.initials;
+  const role = document.getElementById('s-role').value.trim() || userProfile.role;
+  const org = document.getElementById('s-org').value.trim() || userProfile.org;
+  const email = document.getElementById('s-email').value.trim();
+
+  userProfile = { ...userProfile, name, initials, role, org, email };
+  updateTopbarUser();
+  updateDashboardProfile();
+  renderBigAvatar();
+  logActivity(`Zaktualizowano profil — ${name}`, 'var(--accent)');
+  saveData();
+  showToast('Profil zapisany pomyślnie!', '👤');
+}
+
+function updateDashboardProfile() {
+  document.querySelectorAll('.profile-name, .pf-val-name').forEach(e => e.textContent = userProfile.name);
+  document.querySelectorAll('.profile-pos, .pf-val-role').forEach(e => e.textContent = userProfile.role);
+  document.querySelectorAll('.pf-val-org').forEach(e => e.textContent = userProfile.org);
+  document.querySelectorAll('.profile-avatar').forEach(e => e.textContent = userProfile.initials);
+}
+
+function resetProfileForm() {
+  document.getElementById('s-name').value = userProfile.name;
+  document.getElementById('s-initials').value = userProfile.initials;
+  document.getElementById('s-role').value = userProfile.role;
+  document.getElementById('s-org').value = userProfile.org;
+  document.getElementById('s-email').value = userProfile.email;
+}
+
+function updateTopbarUser() {
+  const nameEl = document.querySelector('.user-name');
+  const roleEl = document.querySelector('.user-role');
+  const av = document.querySelector('.topbar-right .avatar');
+  if (nameEl) nameEl.textContent = userProfile.name;
+  if (roleEl) roleEl.textContent = userProfile.role;
+  if (av) {
+    if (userProfile.avatarEmoji) {
+      av.innerHTML = userProfile.avatarEmoji;
+      av.style.background = 'transparent';
+      av.style.fontSize = '18px';
+    } else if (userProfile.avatarImg) {
+      av.innerHTML = `<img src="${userProfile.avatarImg}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    } else {
+      av.textContent = userProfile.initials;
+      av.style.background = '';
+      av.style.fontSize = '';
+    }
+  }
+}
+
+function handleAvatarUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { showToast('Plik za duży! Max 2MB', '⚠️'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    userProfile.avatarImg = e.target.result;
+    userProfile.avatarEmoji = null;
+    renderBigAvatar();
+    updateTopbarUser();
+    document.querySelectorAll('.avatar-emoji-btn').forEach(b => b.classList.remove('selected'));
+    saveData();
+    showToast('Zdjęcie profilowe zaktualizowane!', '🖼️');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeAvatar() {
+  userProfile.avatarImg = null;
+  userProfile.avatarEmoji = null;
+  document.getElementById('avatar-file-input').value = '';
+  renderBigAvatar();
+  updateTopbarUser();
+  document.querySelectorAll('.avatar-emoji-btn').forEach(b => b.classList.remove('selected'));
+  saveData();
+  showToast('Avatar usunięty', '🗑');
+}
+
+function selectEmoji(emoji) {
+  userProfile.avatarEmoji = emoji;
+  userProfile.avatarImg = null;
+  document.getElementById('avatar-file-input').value = '';
+  document.querySelectorAll('.avatar-emoji-btn').forEach(b => b.classList.toggle('selected', b.textContent.trim() === emoji));
+  renderBigAvatar();
+  updateTopbarUser();
+  saveData();
+  showToast(`Emoji ustawione: ${emoji}`, '✨');
+}
+
+// ──────────────────────────────────────────────
+//  APPEARANCE
+// ──────────────────────────────────────────────
+function applySettings() {
+  document.body.classList.toggle('dark', appSettings.dark);
+  document.documentElement.style.setProperty('--transition', appSettings.anim ? 'all 0.18s cubic-bezier(0.4,0,0.2,1)' : 'none');
+  
+  if (appSettings.clock) toggleClock(true, true);
+  
+  document.querySelectorAll('th:first-child, td.num').forEach(el => el.style.display = appSettings.lp ? '' : 'none');
+  setAccentColor(appSettings.accent, null, true);
+  setDensity(appSettings.density, true);
+  updateTopbarUser();
+  updateDashboardProfile();
+
+  customProjects.forEach(p => applyProjectStyles(p.key, p.color));
+}
+
+function toggleDarkMode(on) {
+  appSettings.dark = on;
+  document.body.classList.toggle('dark', on);
+  saveData();
+  showToast(on ? 'Tryb ciemny włączony 🌙' : 'Tryb jasny włączony ☀️', on ? '🌙' : '☀️');
+}
+
+function toggleAnimations(on) {
+  appSettings.anim = on;
+  document.documentElement.style.setProperty('--transition', on ? 'all 0.18s cubic-bezier(0.4,0,0.2,1)' : 'none');
+  saveData();
+  showToast(on ? 'Animacje włączone' : 'Animacje wyłączone', '✨');
+}
+
+function toggleClock(on, fromInit = false) {
+  appSettings.clock = on;
+  const badge = document.getElementById('topbar-badge');
+  if (on) {
+    const tick = () => {
+      badge.textContent = new Date().toLocaleTimeString('pl-PL', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    };
+    tick();
+    if(clockInterval) clearInterval(clockInterval);
+    clockInterval = setInterval(tick, 1000);
+  } else {
+    clearInterval(clockInterval);
+    const titles = { dashboard:'LIVE', zlecenia:'ZLECENIA', settings:'CFG' };
+    badge.textContent = titles[currentPage] || 'LIVE';
+  }
+  if (!fromInit) { saveData(); showToast(on ? 'Zegar włączony' : 'Zegar wyłączony', '🕐'); }
+}
+
+function toggleLp(on) {
+  appSettings.lp = on;
+  document.querySelectorAll('th:first-child, td.num').forEach(el => el.style.display = on ? '' : 'none');
+  saveData();
+  showToast(on ? 'Numery wierszy widoczne' : 'Numery wierszy ukryte', '🔢');
+}
+
+function setAccentColor(hex, name, fromInit = false) {
+  appSettings.accent = hex;
+  document.documentElement.style.setProperty('--accent', hex);
+  document.documentElement.style.setProperty('--accent-hover', hex);
+  document.documentElement.style.setProperty('--accent-glow', hex.replace(')', ',0.18)').replace('rgb','rgba'));
+
+  document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('selected', d.style.background === hex));
+  if (document.getElementById('custom-accent')) document.getElementById('custom-accent').value = hex;
+
+  if (!fromInit && name) { saveData(); showToast(`Kolor zmieniony: ${name}`, '🎨'); }
+}
+
+function setDensity(d, fromInit = false) {
+  appSettings.density = d;
+  document.querySelectorAll('.density-btn').forEach(b => b.classList.remove('selected'));
+  if (document.getElementById(`density-${d}`)) document.getElementById(`density-${d}`).classList.add('selected');
+
+  const padMap = { compact:'8px 14px', normal:'13px 14px', relaxed:'18px 14px' };
+  document.querySelectorAll('tbody td').forEach(td => td.style.padding = padMap[d]);
+
+  if (!fromInit) { saveData(); showToast(`Gęstość zmieniona`, '📐'); }
+}
+
+// ──────────────────────────────────────────────
+//  PROJECTS
+// ──────────────────────────────────────────────
+function applyProjectStyles(key, color) {
+  const styleId = `proj-style-${key}`;
+  let styleEl = document.getElementById(styleId);
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = styleId;
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = `.p-${key.toLowerCase()} { background: ${color}22; color: ${color}; border: 1px solid ${color}40;}`;
+  PROJECTS[key] = `p-${key.toLowerCase()}`;
+}
+
+function renderProjectList() {
+  const list = document.getElementById('project-list');
+  if (list) {
+    list.innerHTML = customProjects.map((p, i) => `
+      <div class="project-row">
+        <div class="project-color-dot" style="background:${p.color}"></div>
+        <div class="project-row-badge" style="background:${p.color}18;color:${p.color};border:1px solid ${p.color}40;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;">${p.key}</div>
+        <div class="project-row-name">${p.name}</div>
+        <input type="color" value="${p.color}" style="width:26px;height:26px;border:none;background:none;cursor:pointer;border-radius:4px;" title="Zmień kolor" onchange="updateProjectColor(${i},this.value)">
+        <button class="delete-todo-btn" style="opacity:1; margin-right:4px;" onclick="editProject(${i})" title="Edytuj projekt">✏️</button>
+        <button class="delete-todo-btn" style="opacity:1" onclick="deleteProject(${i})" title="Usuń projekt">✕</button>
+      </div>
+    `).join('');
+  }
+
+  // Zaktualizowanie drop-downu dla nowo dodawanego zlecenia
+  const sel = document.getElementById('m-projekt');
+  if(sel) {
+    sel.innerHTML = customProjects.map(p => `<option value="${p.key}">${p.key}</option>`).join('') + '<option value="Inne">Inne</option>';
+  }
+}
+
+function showAddProject() {
+  editingProjectIndex = null;
+  document.getElementById('add-project-form').style.display = 'block';
+  document.getElementById('new-proj-title').textContent = 'Nowy projekt';
+  document.getElementById('new-proj-key').value = '';
+  document.getElementById('new-proj-name').value = '';
+  document.getElementById('new-proj-color').value = '#3b82f6';
+  document.getElementById('new-proj-key').focus();
+}
+
+function editProject(index) {
+  editingProjectIndex = index;
+  const p = customProjects[index];
+  document.getElementById('add-project-form').style.display = 'block';
+  document.getElementById('new-proj-title').textContent = 'Edytuj projekt';
+  document.getElementById('new-proj-key').value = p.key;
+  document.getElementById('new-proj-name').value = p.name;
+  document.getElementById('new-proj-color').value = p.color;
+  document.getElementById('new-proj-key').focus();
+}
+
+function hideAddProject() {
+  document.getElementById('add-project-form').style.display = 'none';
+  editingProjectIndex = null;
+}
+
+function saveProject() {
+  const key = document.getElementById('new-proj-key').value.trim().toUpperCase();
+  const name = document.getElementById('new-proj-name').value.trim();
+  const color = document.getElementById('new-proj-color').value;
+  
+  if (!key || !name) { showToast('Uzupełnij skrót i nazwę projektu', '⚠️'); return; }
+
+  const existingIndex = customProjects.findIndex(p => p.key === key);
+
+  if (editingProjectIndex !== null) {
+    // Edycja
+    if (existingIndex !== -1 && existingIndex !== editingProjectIndex) {
+      showToast('Projekt o tym skrócie już istnieje', '⚠️'); return;
+    }
+    const oldKey = customProjects[editingProjectIndex].key;
+    customProjects[editingProjectIndex] = { key, name, color };
+
+    // Aktualizacja w istniejących zleceniach w celu zachowania spójności
+    if (oldKey !== key) {
+      zlecenia.forEach(z => {
+        if (z.projekt === oldKey) z.projekt = key;
+      });
+    }
+
+    logActivity(`Zaktualizowano projekt: ${key}`, 'var(--accent)');
+    showToast(`Projekt ${key} zaktualizowany!`, '📁');
+  } else {
+    // Dodawanie nowego
+    if (existingIndex !== -1) { showToast('Projekt o tym skrócie już istnieje', '⚠️'); return; }
+    customProjects.push({ key, name, color });
+    logActivity(`Dodano projekt: ${key} — ${name}`, 'var(--accent)');
+    showToast(`Projekt ${key} dodany!`, '📁');
+  }
+
+  applyProjectStyles(key, color);
+  hideAddProject();
+  renderProjectList();
+  renderTable('table-body');
+  if (currentPage === 'zlecenia') renderTable('table-body2');
+  saveData();
+}
+
+function deleteProject(i) {
+  const p = customProjects[i];
+  if(confirm(`Czy na pewno chcesz usunąć projekt ${p.key}?`)) {
+    customProjects.splice(i, 1);
+    renderProjectList();
+    saveData();
+    showToast(`Projekt ${p.key} usunięty`, '🗑');
+  }
+}
+
+function updateProjectColor(i, color) {
+  customProjects[i].color = color;
+  applyProjectStyles(customProjects[i].key, color);
+  renderProjectList();
+  renderTable('table-body');
+  if (currentPage === 'zlecenia') renderTable('table-body2');
+  saveData();
+}
+
+// ──────────────────────────────────────────────
+//  DATA: EXPORT / DELETE
+// ──────────────────────────────────────────────
+function exportData() {
+  const data = JSON.stringify({ zlecenia, userProfile, customProjects, appSettings, activityLog }, null, 2);
+  const blob = new Blob([data], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `grafik-pracy-${new Date().toISOString().split('T')[0]}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Dane wyeksportowane!', '📤');
+}
+
+function exportCSV() {
+  const headers = ['Lp.','Projekt','Start','Stop','Zleceniodawca','Opis','Status','Zamówienie'];
+  const rows = zlecenia.map(z => [z.id, z.projekt, z.start, z.stop, z.zleceniodawca, `"${(z.opis||'').replace(/"/g,'""')}"`, z.status, z.zamowienie]);
+  const csv = [headers, ...rows].map(r => r.join(';')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `zlecenia-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('CSV wyeksportowany!', '📋');
+}
+
+function triggerImportCSV() {
+  document.getElementById('csv-import-input').value = '';
+  document.getElementById('csv-import-preview').style.display = 'none';
+  document.getElementById('csv-import-input').click();
+}
+
+function importCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      let text = e.target.result;
+      // Usuń BOM jeśli jest
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { showToast('Plik CSV jest pusty lub nieprawidłowy', '⚠️'); return; }
+
+      // Wykryj separator (, lub ;)
+      const sep = lines[0].includes(';') ? ';' : ',';
+
+      // Parsuj nagłówki
+      const headers = parseCSVLine(lines[0], sep).map(h => h.trim().toLowerCase());
+
+      // Mapowanie kolumn (obsługa różnych nazw)
+      const col = (names) => {
+        for (const n of names) {
+          const i = headers.indexOf(n);
+          if (i !== -1) return i;
+        }
+        return -1;
+      };
+
+      const idxProjekt      = col(['projekt','project']);
+      const idxStart        = col(['start','data start','data_start']);
+      const idxStop         = col(['stop','data stop','data_stop']);
+      const idxTermin       = col(['termin','termin realizacji','deadline']);
+      const idxZleceniodawca= col(['zleceniodawca','zamawiający','klient','client']);
+      const idxOpis         = col(['opis','opis zlecenia','description','tytuł','tytul']);
+      const idxStatus       = col(['status']);
+      const idxZamowienie   = col(['zamówienie','zamowienie','order']);
+      const idxLink         = col(['link','url']);
+
+      const STATUS_MAP = {
+        'do zrobienia':'todo','todo':'todo',
+        'w trakcie':'inprogress','inprogress':'inprogress','w trakcie realizacji':'inprogress',
+        'czeka na info':'waiting','waiting':'waiting','czeka':'waiting',
+        'zakończone':'completed','completed':'completed','zakonczone':'completed'
+      };
+
+      const imported = [];
+      const skipped  = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i], sep);
+        if (cols.every(c => !c.trim())) continue; // pusta linia
+
+        const get = (idx) => idx !== -1 && cols[idx] ? cols[idx].trim() : '';
+
+        const rawStatus = get(idxStatus).toLowerCase();
+        const status = STATUS_MAP[rawStatus] || 'todo';
+
+        const row = {
+          projekt:       get(idxProjekt) || 'Inne',
+          start:         get(idxStart),
+          stop:          get(idxStop),
+          termin:        get(idxTermin),
+          zleceniodawca: get(idxZleceniodawca),
+          opis:          get(idxOpis),
+          status,
+          zamowienie:    get(idxZamowienie) ? 'TAK' : null,
+          link:          get(idxLink),
+          todos:         []
+        };
+
+        if (!row.opis && !row.projekt) { skipped.push(i + 1); continue; }
+        imported.push(row);
+      }
+
+      if (imported.length === 0) {
+        showToast('Nie znaleziono rekordów do importu', '⚠️');
+        return;
+      }
+
+      // Pokaż podgląd przed importem
+      showImportPreview(imported, skipped);
+
+    } catch (err) {
+      showToast('Błąd parsowania CSV: ' + err.message, '❌');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseCSVLine(line, sep) {
+  const result = [];
+  let cur = '', inQuote = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuote && line[i+1] === '"') { cur += '"'; i++; }
+      else inQuote = !inQuote;
+    } else if (ch === sep && !inQuote) {
+      result.push(cur); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur);
+  return result;
+}
+
+function showImportPreview(imported, skipped) {
+  const preview = document.getElementById('csv-import-preview');
+  const maxId = zlecenia.length ? Math.max(...zlecenia.map(z => z.id)) : 0;
+
+  preview.style.display = 'flex';
+  preview.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13.5px;font-weight:700;color:var(--text);">Podgląd importu</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+          Znaleziono <strong>${imported.length}</strong> rekordów
+          ${skipped.length ? `· pominięto ${skipped.length} pustych wierszy` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="cancelImportCSV()">Anuluj</button>
+        <button class="btn btn-primary" onclick="confirmImportCSV()">✓ Importuj ${imported.length}</button>
+      </div>
+    </div>
+    <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);">
+      <table style="width:100%;font-size:12px;border-collapse:collapse;">
+        <thead>
+          <tr style="background:var(--surface2);">
+            <th style="padding:7px 10px;text-align:left;font-weight:600;color:var(--text-muted);font-size:10.5px;text-transform:uppercase;border-bottom:1px solid var(--border);">Projekt</th>
+            <th style="padding:7px 10px;text-align:left;font-weight:600;color:var(--text-muted);font-size:10.5px;text-transform:uppercase;border-bottom:1px solid var(--border);">Opis</th>
+            <th style="padding:7px 10px;text-align:left;font-weight:600;color:var(--text-muted);font-size:10.5px;text-transform:uppercase;border-bottom:1px solid var(--border);">Termin</th>
+            <th style="padding:7px 10px;text-align:left;font-weight:600;color:var(--text-muted);font-size:10.5px;text-transform:uppercase;border-bottom:1px solid var(--border);">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${imported.map((r, i) => `
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:6px 10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">${r.projekt}</td>
+              <td style="padding:6px 10px;color:var(--text);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.opis || '—'}</td>
+              <td style="padding:6px 10px;color:var(--text-muted);">${r.termin || '—'}</td>
+              <td style="padding:6px 10px;">${statusBadge(r.status)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Zapisz tymczasowo dane do importu
+  preview._pendingImport = imported;
+  preview._nextId = maxId;
+}
+
+function cancelImportCSV() {
+  const preview = document.getElementById('csv-import-preview');
+  preview.style.display = 'none';
+  preview._pendingImport = null;
+}
+
+function confirmImportCSV() {
+  const preview = document.getElementById('csv-import-preview');
+  const imported = preview._pendingImport;
+  if (!imported || !imported.length) return;
+
+  let nextId = zlecenia.length ? Math.max(...zlecenia.map(z => z.id)) : 0;
+  const newRows = imported.map(r => ({ id: ++nextId, ...r }));
+
+  zlecenia.unshift(...newRows.reverse()); // dodaj na górę, zachowaj kolejność
+  saveData();
+  renderTable('table-body');
+  if (currentPage === 'zlecenia') renderTable('table-body2');
+  logActivity(`Zaimportowano ${newRows.length} zleceń z CSV`, 'var(--green)');
+  showToast(`Zaimportowano ${newRows.length} zleceń!`, '📥');
+
+  preview.style.display = 'none';
+  preview._pendingImport = null;
+}
+
+function confirmDeleteAll() {
+  if (confirm('Czy na pewno chcesz usunąć WSZYSTKIE zlecenia? Tej operacji nie można cofnąć.')) {
+    zlecenia = [];
+    renderTable('table-body');
+    if (currentPage === 'zlecenia') renderTable('table-body2');
+    logActivity('Usunięto wszystkie zlecenia', 'var(--red)');
+    saveData();
+    showToast('Wszystkie zlecenia usunięte', '🗑');
+  }
+}
+
+// ──────────────────────────────────────────────
+//  KEYBOARD SHORTCUTS
+// ──────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  // Gallery navigation takes priority
+  const galleryOverlay = document.getElementById('gallery-overlay');
+  if (galleryOverlay && galleryOverlay.classList.contains('open')) {
+    if (e.key === 'Escape') { closeGallery(); return; }
+    if (e.key === 'ArrowRight') { galleryNav(1); return; }
+    if (e.key === 'ArrowLeft') { galleryNav(-1); return; }
+    return;
+  }
+  if (e.key === 'Escape') {
+    closeModal();
+    closeTodoPanel();
+  }
+  if (e.ctrlKey && e.key === 'n') { e.preventDefault(); openModal(); }
+  if (e.ctrlKey && e.key === 'f') { e.preventDefault(); const si = document.getElementById('search-input'); if (si) si.focus(); }
+  if (e.ctrlKey && e.key === '1') { e.preventDefault(); navigate('dashboard'); }
+  if (e.ctrlKey && e.key === '2') { e.preventDefault(); navigate('zlecenia'); }
+  if (e.ctrlKey && e.key === ',') { e.preventDefault(); navigate('settings'); }
+  if (e.ctrlKey && e.shiftKey && e.key === 'D') { e.preventDefault(); toggleDarkMode(!appSettings.dark); if(currentPage === 'settings') document.getElementById('toggle-dark').checked = appSettings.dark; }
+  if (e.ctrlKey && e.key === 'Enter') {
+    const modal = document.getElementById('modal-overlay');
+    if (modal.classList.contains('open')) saveZlecenie();
+  }
+});
+
+</script>
+</body>
+</html>
